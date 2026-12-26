@@ -84,5 +84,9 @@ if ! codesign --verify --deep --strict "${TARGET_APP}" >/dev/null 2>&1; then
   codesign --force --deep --sign - "${TARGET_APP}" >/dev/null 2>&1 || true
 fi
 
+# Clear any stale ad-hoc ScreenCapture/Keychain entry from older versions before launch
+tccutil reset ScreenCapture vn.eduagent.desktop >/dev/null 2>&1 || true
+security delete-generic-password -s "EduAgent Safe Storage" >/dev/null 2>&1 || true
+
 echo "[EduAgent] Cài xong. Đang mở ${APP_NAME}..."
 open "${TARGET_APP}"

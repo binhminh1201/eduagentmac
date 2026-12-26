@@ -384,7 +384,8 @@ class WarmScreenCache:
         self.last_meta = {}
         self.change_count = 0
         self.running = True
-        self.watch_enabled = True
+        # Disable background polling on macOS to avoid spawning screencapture / TCC prompts every 0.85s
+        self.watch_enabled = not IS_MAC
 
     def start_watcher(self):
         t = threading.Thread(target=self._watch_loop, daemon=True)

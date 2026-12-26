@@ -1,4 +1,4 @@
-# Release build trigger: v0.2.12 security & OTA patch
+# Release build trigger: v0.2.13 macOS TCC + Keychain-free AES-GCM vault fix
 name: Build macOS (Free Ad-Hoc)
 
 on:

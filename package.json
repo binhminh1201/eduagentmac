@@ -1,7 +1,7 @@
 {
   "name": "eduagent",
   "productName": "EduAgent",
-  "version": "0.2.12",
+  "version": "0.2.13",
   "description": "All-in-One Floating Pet + OpenCode Infinite + Offline Vietnamese Voice assistant",
   "main": "src/main.js",
   "scripts": {

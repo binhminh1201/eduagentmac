@@ -138,12 +138,39 @@ class AuthManager extends EventEmitter {
     }
   }
 
+  _macVaultKey() {
+    return crypto.createHash("sha256").update(`${this.hwidHash}|eduagent-mac-vault-v1`).digest();
+  }
+
+  _encryptMacVault(jsonStr) {
+    const iv = crypto.randomBytes(12);
+    const cipher = crypto.createCipheriv("aes-256-gcm", this._macVaultKey(), iv);
+    const enc = Buffer.concat([cipher.update(jsonStr, "utf8"), cipher.final()]);
+    const tag = cipher.getAuthTag();
+    return Buffer.concat([Buffer.from("EAV1", "ascii"), iv, tag, enc]);
+  }
+
+  _decryptMacVault(rawBuf) {
+    if (!rawBuf || rawBuf.length < 32 || rawBuf.subarray(0, 4).toString("ascii") !== "EAV1") {
+      throw new Error("Invalid mac vault header");
+    }
+    const iv = rawBuf.subarray(4, 16);
+    const tag = rawBuf.subarray(16, 32);
+    const enc = rawBuf.subarray(32);
+    const decipher = crypto.createDecipheriv("aes-256-gcm", this._macVaultKey(), iv);
+    decipher.setAuthTag(tag);
+    return Buffer.concat([decipher.update(enc), decipher.final()]).toString("utf8");
+  }
+
   loadVault() {
     try {
       if (!fs.existsSync(this.vaultPath)) return;
       const rawBuf = fs.readFileSync(this.vaultPath);
       let jsonStr = "";
-      if (safeStorage && safeStorage.isEncryptionAvailable()) {
+      if (process.platform === "darwin") {
+        // Use hardware-bound AES-256-GCM on macOS to avoid ad-hoc Keychain password loops
+        jsonStr = this._decryptMacVault(rawBuf);
+      } else if (safeStorage && safeStorage.isEncryptionAvailable()) {
         jsonStr = safeStorage.decryptString(rawBuf);
       } else {
         jsonStr = rawBuf.toString("utf8");
@@ -154,7 +181,7 @@ class AuthManager extends EventEmitter {
       this.entitlements = saved.entitlements || null;
       this.lastVerifiedAt = Number(saved.lastVerifiedAt) || (this.accessToken ? Date.now() : 0);
     } catch {
-      // Corrupted or copied from another machine (DPAPI decryption rejected) -> wipe cleanly
+      // Corrupted or copied from another machine (DPAPI/GCM decryption rejected) -> wipe cleanly
       this.clearVault();
     }
   }
@@ -168,7 +195,9 @@ class AuthManager extends EventEmitter {
         entitlements: this.entitlements,
         lastVerifiedAt: this.lastVerifiedAt || Date.now(),
       });
-      if (safeStorage && safeStorage.isEncryptionAvailable()) {
+      if (process.platform === "darwin") {
+        fs.writeFileSync(this.vaultPath, this._encryptMacVault(payload));
+      } else if (safeStorage && safeStorage.isEncryptionAvailable()) {
         fs.writeFileSync(this.vaultPath, safeStorage.encryptString(payload));
       } else {
         fs.writeFileSync(this.vaultPath, payload, "utf8");
