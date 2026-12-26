@@ -357,6 +357,9 @@ async def refresh(req: Request):
 
 async def heartbeat(req: Request):
     token = require_bearer(req)
+    body = await _read_json(req)
+    device_name = _req_str(body, "device_name", default="")
+    app_version = _req_str(body, "app_version", default="")
     with db.get_conn() as conn:
         acc = conn.execute("SELECT * FROM accounts WHERE id = ?", (token["sub"],)).fetchone()
         if not acc:
@@ -366,7 +369,9 @@ async def heartbeat(req: Request):
             raise HTTPException(status_code=403, detail=msg)
 
         policy = db.effective_policy(conn, acc)
-        dev_ok, dev_msg = db.bind_or_verify_device(conn, acc["id"], token["hwid"], policy["max_devices"])
+        dev_ok, dev_msg = db.bind_or_verify_device(
+            conn, acc["id"], token["hwid"], policy["max_devices"], device_name, app_version
+        )
         if not dev_ok:
             raise HTTPException(status_code=403, detail=dev_msg)
 
@@ -853,6 +858,8 @@ async def admin_list_accounts(req: Request):
         sql = """
             SELECT a.*,
                    (SELECT COUNT(*) FROM devices d WHERE d.account_id = a.id AND d.revoked_at IS NULL) AS device_count,
+                   (SELECT d.app_version FROM devices d WHERE d.account_id = a.id AND d.revoked_at IS NULL ORDER BY d.last_seen_at DESC LIMIT 1) AS latest_app_version,
+                   (SELECT d.device_name FROM devices d WHERE d.account_id = a.id AND d.revoked_at IS NULL ORDER BY d.last_seen_at DESC LIMIT 1) AS latest_device_name,
                    COALESCE((SELECT u.req_count FROM usage_daily u WHERE u.account_id = a.id AND u.date_vn = ?), 0) AS reqs_today
             FROM accounts a
             WHERE 1=1

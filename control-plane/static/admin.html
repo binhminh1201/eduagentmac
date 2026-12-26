@@ -138,7 +138,7 @@
 
         <div class="row" style="padding:8px;background:var(--surface);border-radius:8px;">
           <input id="new-login" placeholder="Tài khoản (>= 3 ký tự)" />
-          <input id="new-pass" placeholder="Mật khẩu (>= 4 ký tự)" />
+          <input id="new-pass" placeholder="Mật khẩu (>= 8 ký tự)" />
           <select id="new-tier">
             <option value="trial">trial</option><option value="free">free</option>
             <option value="pro" selected>pro</option><option value="school">school</option><option value="internal">internal</option>
@@ -151,7 +151,7 @@
         <table>
           <thead>
             <tr>
-              <th>Tài khoản</th><th>Gói</th><th>Trạng thái</th><th>Thiết bị</th><th>Hôm nay</th><th>Hết hạn</th><th>Thao tác</th>
+              <th>Tài khoản</th><th>Gói</th><th>Trạng thái</th><th>Thiết bị</th><th>Phiên bản</th><th>Hôm nay</th><th>Hết hạn</th><th>Thao tác</th>
             </tr>
           </thead>
           <tbody id="acc-tbody"></tbody>
@@ -258,6 +258,7 @@
           <td><span class="pill tier">${a.tier}</span></td>
           <td><span class="pill ${a.status}">${a.status}</span></td>
           <td>${a.device_count} máy <button class="btn sm" onclick="inspectDevices('${a.id}','${a.login_id}')">Xem</button></td>
+          <td>${a.latest_app_version ? `<span class="pill tier">v${a.latest_app_version}</span>` : `<span style="color:var(--muted);font-size:11px;">—</span>`}<div style="font-size:10.5px;color:var(--muted);">${a.latest_device_name || ""}</div></td>
           <td>${a.reqs_today}</td>
           <td style="font-size:11.5px;">${a.expires_at ? a.expires_at.slice(0, 10) : "Vĩnh viễn"}</td>
           <td style="display:flex;gap:4px;flex-wrap:wrap;">
@@ -268,7 +269,7 @@
               : `<button class="btn sm primary" onclick="patchAcc('${a.id}', {status:'active'})">Mở</button>`}
           </td>
         </tr>
-      `).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--muted);">Chưa có tài khoản</td></tr>`;
+      `).join("") || `<tr><td colspan="8" style="text-align:center;color:var(--muted);">Chưa có tài khoản</td></tr>`;
     }
 
     window.patchAcc = async (id, body) => {
@@ -286,7 +287,11 @@
     window.inspectDevices = async (accId, login) => {
       const devs = await api(`/admin/api/accounts/${accId}/devices`);
       if (!devs.length) { toast("Chưa gắn máy nào"); return; }
-      const lines = devs.map((d, i) => `${i + 1}. ${d.device_name || "PC"} [${d.hwid_hash.slice(0, 10)}] ${d.revoked_at ? "(ĐÃ ĐÁ)" : "(Active)"}`).join("\n");
+      const lines = devs.map((d, i) => {
+        const ver = d.app_version ? `v${d.app_version}` : "v?";
+        const seen = d.last_seen_at ? d.last_seen_at.replace("T", " ").slice(0, 16) : "";
+        return `${i + 1}. ${d.device_name || "PC"} | ${ver} [${d.hwid_hash.slice(0, 10)}] ${seen} ${d.revoked_at ? "(ĐÃ ĐÁ)" : "(Active)"}`;
+      }).join("\n");
       const pick = prompt(`Thiết bị của ${login}:\n${lines}\n\nNhập số thứ tự máy muốn ĐÁ (hoặc Cancel):`);
       const idx = Number(pick) - 1;
       if (devs[idx] && !devs[idx].revoked_at) {

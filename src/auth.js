@@ -307,7 +307,10 @@ class AuthManager extends EventEmitter {
     let res = await httpJson(`${this.serverUrl}/v1/auth/heartbeat`, {
       method: "POST",
       headers: { Authorization: `Bearer ${this.accessToken}` },
-      body: {},
+      body: {
+        device_name: this.deviceName,
+        app_version: this.appVersion,
+      },
     });
     if (res.status === 401 && this.refreshToken) {
       const ok = await this.refresh();
