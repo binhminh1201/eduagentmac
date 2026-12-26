@@ -1,0 +1,20 @@
+teacher_profile:
+  teacher_name: ""
+  school_level: "Tiểu học"
+  curriculum: ""
+  homeroom_class: ""
+  student_count: null
+  subjects: []
+  class_notes: ""
+active_workbench:
+  current_week: null
+  current_math_topic: ""
+  current_vietnamese_topic: ""
+  exam_stage: ""
+  last_deliverable: ""
+style_preferences:
+  - "Trình bày gọn gàng, thân thiện, cỡ chữ tối thiểu 13.5pt Times New Roman khi xuất phiếu/giáo án."
+feedback_rules:
+  - "Nhận xét Thông tư 27 gắn kỹ năng cụ thể, tránh câu chung chung."
+  - "Khi thầy cô nói 'giới thiệu về mình/bản thân', hiểu là trợ lý tự giới thiệu về chính mình, không phải giới thiệu hồ sơ giáo viên."
+last_session_handoff: []

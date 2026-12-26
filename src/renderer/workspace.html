@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>EduAgent — Không gian làm việc &amp; Lớp học</title>
+  <link rel="stylesheet" href="./overlay.css" />
+  <link rel="stylesheet" href="./workspace.css" />
+  <link rel="stylesheet" href="./tutor.css" />
+  <link rel="stylesheet" href="./tour.css" />
+</head>
+<body>
+  <div id="ws-shell" class="ws-shell">
+    <!-- Left Sidebar: Sessions & 3-Drawer Vault -->
+    <aside class="ws-sidebar">
+      <div class="ws-brand">
+        <div class="ws-brand-left">
+          <span id="ws-dot" class="dot offline"></span>
+          <span id="ws-title" class="ws-brand-name">EduAgent</span>
+          <span id="ws-tier" class="tier-pill hidden"></span>
+        </div>
+        <div class="ws-brand-actions">
+          <button id="ws-btn-voice-id" class="icon-btn ws-voice-id-btn" type="button" title="Giọng mẫu 'Cú ơi' (Voice ID chống gọi nhầm)">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+            <span id="ws-voice-id-dot" class="ws-voice-id-dot hidden"></span>
+          </button>
+          <button id="ws-new-session" class="chip-btn primary" title="Bắt đầu hội thoại mới">+ Mới</button>
+        </div>
+      </div>
+
+      <div class="ws-mode-switch" role="tablist" aria-label="Chuyển không gian">
+        <button id="ws-mode-chat" class="ws-mode-btn active" type="button" role="tab" aria-selected="true" data-view="chat">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Trợ lý AI</span>
+        </button>
+        <button id="ws-mode-tutor" class="ws-mode-btn" type="button" role="tab" aria-selected="false" data-view="tutor">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Lớp học</span>
+          <span id="ws-tutor-badge" class="ws-mode-badge hidden">0</span>
+        </button>
+      </div>
+
+      <div class="ws-sec-head">
+        <span id="ws-sidebar-sec-title">Hội thoại gần đây</span>
+        <button id="ws-refresh-sessions" class="icon-btn" title="Tải lại danh sách">↻</button>
+      </div>
+      <div id="ws-session-list" class="ws-session-list"></div>
+    </aside>
+
+    <!-- Center Main Chat Area -->
+    <main id="ws-chat-main" class="ws-main">
+      <header class="ws-topbar">
+        <div class="ws-topbar-left">
+          <h1 id="ws-active-title" class="ws-active-title">Hội thoại mới</h1>
+          <span id="ws-session-badge" class="session-utc-badge">--:--</span>
+        </div>
+        <div class="ws-topbar-right">
+          <button id="ws-update-pill" class="update-pill hidden" title="Đã tải xong bản mới. Bấm khi rảnh tay để khởi động lại và cập nhật (~2 giây).">Khởi động lại để cập nhật →</button>
+          <select id="ws-model-select" class="session-select" title="Chọn model AI">
+            <option value="">Auto Free</option>
+            <option value="opencode/muse-ember-1.1-free#medium">Muse Ember</option>
+            <option value="opencode/hy4-flash-free#high">Hy4 Flash</option>
+            <option value="opencode/deepseek-v4.1-flash-free#high">DeepSeek 4.1</option>
+            <option value="opencode/subq-savant-1.4-free#high">SubQ Savant</option>
+            <option value="opencode/nemotron-3.5-super-vl-free#medium">Nemotron VL</option>
+          </select>
+          <button id="ws-btn-tour" class="chip-btn" title="Xem lại hướng dẫn 10 bước chỉ tận tay">? Hướng dẫn</button>
+          <button id="ws-toggle-files" class="chip-btn" title="Ẩn/hiện cột Thành phẩm">Thành phẩm</button>
+        </div>
+      </header>
+
+      <div id="ws-feed" class="ws-feed"></div>
+
+      <div id="ws-receipt" class="touch-receipt hidden"></div>
+
+      <div class="ws-composer-dock">
+        <div class="composer-capsule">
+          <div id="ws-attached" class="composer-previews hidden"></div>
+          <textarea id="ws-input" rows="1" placeholder="Nhắn EduAgent, dán ảnh (Ctrl+V) hoặc kéo thả tài liệu..."></textarea>
+          <div class="composer-bar">
+            <div class="composer-bar-left">
+              <input id="ws-file-picker" type="file" multiple class="hidden" />
+              <button id="ws-btn-attach" class="composer-ghost-btn" type="button" aria-label="Đính kèm file" title="Đính kèm file (tự tạo bản sao an toàn)">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+              </button>
+              <button id="ws-btn-mic" class="composer-ghost-btn mic-btn" type="button" aria-label="Nói tiếng Việt" title="Nói tiếng Việt offline">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              </button>
+            </div>
+            <div class="composer-bar-right">
+              <button id="ws-btn-send" class="composer-send-btn" type="button" aria-label="Gửi" title="Gửi (Enter)">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+              <button id="ws-btn-abort" class="composer-abort-btn hidden" type="button" aria-label="Dừng" title="Dừng">■</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Right Panel: Deliverables & 3-Drawer Vault -->
+    <aside id="ws-files-panel" class="ws-files-panel">
+      <div class="ws-sec-head">
+        <span>Thành phẩm</span>
+        <button id="ws-refresh-files" class="icon-btn" title="Tải lại">↻</button>
+      </div>
+      <div id="ws-files-list" class="ws-files-list"></div>
+      <div class="ws-vault-box">
+        <div class="ws-vault-btns">
+          <button class="chip-btn" data-open="originals" title="Tài liệu gốc (chỉ đọc)">Gốc</button>
+          <button class="chip-btn primary" data-open="deliverables" title="Thư mục thành phẩm">Thành phẩm</button>
+          <button class="chip-btn" data-open="backups" title="Bản dự phòng 7 ngày">Dự phòng</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Ultra-Minimal AI-First Classroom Shell -->
+    <section id="ws-tutor-shell" class="tutor-shell hidden" aria-label="Lớp học">
+      <div id="tutor-banner" class="tutor-banner hidden" role="status" aria-live="polite"></div>
+
+      <div class="tutor-minimal-grid">
+        <!-- LEFT: Conversational AI Assistant (Primary Control for Everything) -->
+        <div class="setup-chat-card" aria-label="Trợ lý lớp học EduAgent">
+          <div class="setup-chat-head">
+            <div class="setup-chat-brand">
+              <span class="setup-chat-orb" aria-hidden="true">
+                <svg viewBox="0 0 64 64" width="20" height="20"><path d="M16 19 L22 11 L27 19 Z" fill="#d64631"/><path d="M48 19 L42 11 L37 19 Z" fill="#d64631"/><ellipse cx="32" cy="36" rx="18" ry="17" fill="#d64631"/><circle cx="24" cy="32" r="4.3" fill="#fff"/><circle cx="40" cy="32" r="4.3" fill="#fff"/><circle cx="24.5" cy="32" r="2.1" fill="#4c2024"/><circle cx="40.5" cy="32" r="2.1" fill="#4c2024"/><path d="M29 39 L32 42 L35 39" stroke="#ffb47b" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+              </span>
+              <span class="setup-chat-title">Trợ lý lớp học</span>
+            </div>
+            <div class="tutor-actions">
+              <label class="inline-check" title="Tự động thiết lập ngay khi chốt">
+                <input id="setup-auto-exec" type="checkbox" checked /> Tự làm
+              </label>
+              <button id="btn-setup-reset" class="tutor-icon-btn" type="button" aria-label="Cuộc trò chuyện mới" title="Cuộc trò chuyện mới">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="setup-chat-feed" class="setup-chat-feed" aria-live="polite"></div>
+
+          <div class="setup-composer-dock">
+            <div class="composer-capsule">
+              <div id="setup-chat-attached" class="composer-previews hidden"></div>
+              <textarea id="setup-chat-input" rows="1" placeholder="Nhắn EduAgent (mở lớp, giao bài, hỏi ai chưa nộp, dán ảnh Ctrl+V)..."></textarea>
+              <div class="composer-bar">
+                <div class="composer-bar-left">
+                  <input id="setup-file-picker" type="file" accept="image/*,.pdf,.docx,.txt,.csv" multiple class="hidden" />
+                  <button id="btn-setup-attach" class="composer-ghost-btn" type="button" aria-label="Đính kèm đề bài hoặc danh sách" title="Đính kèm đề (.pdf, .docx, ảnh) hoặc danh sách">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                  </button>
+                  <button id="btn-setup-mic" class="composer-ghost-btn mic-btn" type="button" aria-label="Nói tiếng Việt" title="Nói tiếng Việt">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                  </button>
+                </div>
+                <div class="composer-bar-right">
+                  <button id="btn-setup-send" class="composer-send-btn" type="button" aria-label="Gửi" title="Gửi (Enter)">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Visual Canvas (Per-Class Detail & Content synced with Left Sidebar) -->
+        <div class="tutor-canvas">
+          <header class="canvas-bar">
+            <div class="canvas-bar-left">
+              <div id="canvas-class-heading" class="canvas-class-heading">
+                <span id="canvas-class-title" class="canvas-class-title">Thông tin lớp học</span>
+                <span id="canvas-class-sub" class="canvas-class-sub hidden"></span>
+              </div>
+              <div id="canvas-view-tabs" class="tutor-tabs" role="tablist" aria-label="Chế độ xem">
+                <button class="tutor-tab active" type="button" role="tab" aria-selected="true" data-view="roster">Học sinh &amp; QR</button>
+                <button class="tutor-tab" type="button" role="tab" aria-selected="false" data-view="review">
+                  <span>Duyệt bài</span>
+                  <span id="tutor-review-badge" class="ws-mode-badge hidden">0</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="canvas-bar-right">
+              <span id="tutor-sync-dot" class="dot offline" title="Trạng thái kết nối Control Plane"></span>
+              <button id="btn-tutor-sync" class="tutor-icon-btn" type="button" aria-label="Kéo bài nộp mới" title="Đồng bộ &amp; kéo bài mới">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              </button>
+              <button id="btn-tutor-tour" class="tutor-icon-btn" type="button" aria-label="Hướng dẫn 10 bước" title="Xem lại hướng dẫn 10 bước">?</button>
+              <button id="btn-tutor-open-folder" class="tutor-icon-btn" type="button" aria-label="Mở thư mục bài trên PC" title="Mở thư mục bài học sinh trên PC">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              </button>
+            </div>
+          </header>
+
+          <!-- Canvas View 1: Clean Roster & QR -->
+          <div id="canvas-roster" class="canvas-pane">
+            <div id="roster-head" class="roster-head hidden">
+              <div id="roster-stats-bar" class="roster-stats-bar"></div>
+              <div class="tutor-actions">
+                <button id="btn-export-class-qr" class="tutor-btn primary" type="button">In phiếu QR</button>
+                <button id="btn-delete-class" class="tutor-icon-btn" type="button" aria-label="Xóa lớp đang chọn" title="Xóa lớp đang chọn">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div id="roster-list" class="roster-list"></div>
+
+            <div id="roster-asn-strip" class="roster-asn-strip hidden"></div>
+          </div>
+
+          <!-- Canvas View 2: Photo + Draft Feedback Approval -->
+          <div id="canvas-review" class="canvas-pane hidden">
+            <div class="review-bar">
+              <select id="rev-asn-select" class="tutor-select" style="flex:1;min-width:140px;" aria-label="Chọn bài giao"></select>
+              <button id="btn-toggle-summary" class="tutor-btn subtle" type="button">Bảng lớp</button>
+              <button id="btn-ai-grade-batch" class="tutor-btn primary" type="button">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+                <span id="btn-ai-grade-batch-lbl">AI chấm</span>
+              </button>
+            </div>
+
+            <!-- On-demand Class Summary Table (hidden by default for minimal screen) -->
+            <div id="rev-summary-box" class="summary-drawer hidden">
+              <div id="rev-summary-stats" class="summary-stats"></div>
+              <div id="rev-summary-note" class="summary-note hidden"></div>
+              <div class="tutor-table-wrap">
+                <table class="tutor-table">
+                  <thead>
+                    <tr>
+                      <th>Học sinh</th>
+                      <th>Trạng thái</th>
+                      <th>Mức</th>
+                      <th>Lỗi cần sửa</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rev-summary-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Horizontal Student Switcher Pills -->
+            <div id="rev-queue-pills" class="rev-queue-pills"></div>
+
+            <!-- Clean Photo + Feedback Split -->
+            <div id="rev-empty-state" class="minimal-empty">Chưa có bài nộp nào. Nhắn EduAgent "kéo bài mới" hoặc "giao bài".</div>
+
+            <div id="rev-split" class="rev-split hidden">
+              <div class="review-photo-pane">
+                <div class="photo-toolbar">
+                  <div id="rev-photo-thumbs" class="photo-thumbs"></div>
+                  <div class="tutor-actions">
+                    <button id="btn-photo-zoom-out" class="tutor-icon-btn" type="button" aria-label="Thu nhỏ" title="Thu nhỏ">−</button>
+                    <span id="rev-photo-zoom-lbl" class="photo-zoom-label">100%</span>
+                    <button id="btn-photo-zoom-in" class="tutor-icon-btn" type="button" aria-label="Phóng to" title="Phóng to">+</button>
+                    <button id="btn-photo-rotate" class="tutor-icon-btn" type="button" aria-label="Xoay 90 độ" title="Xoay 90°">
+                      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                    </button>
+                    <button id="btn-photo-open" class="tutor-icon-btn" type="button" aria-label="Mở ảnh gốc" title="Mở file ảnh gốc">
+                      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                    </button>
+                  </div>
+                </div>
+                <div id="rev-photo-stage" class="photo-stage"></div>
+              </div>
+
+              <div class="review-feedback-pane">
+                <div id="rev-gate-banner" class="gate-banner draft"></div>
+                <div id="rev-student-note" class="summary-note hidden"></div>
+                <div id="rev-ai-insight" class="ai-insight-box hidden"></div>
+
+                <div class="level-row" role="radiogroup" aria-label="Mức độ hoàn thành">
+                  <button class="level-chip" type="button" data-level="Tốt">Tốt</button>
+                  <button class="level-chip" type="button" data-level="Đạt">Đạt</button>
+                  <button class="level-chip" type="button" data-level="Cần cố gắng">Cần cố gắng</button>
+                </div>
+
+                <textarea id="rev-feedback-input" class="tutor-textarea" style="flex:1;min-height:92px;resize:vertical;" placeholder="Lời phê nháp (chỉ gửi về điện thoại khi cô bấm Duyệt)..."></textarea>
+
+                <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
+                  <div class="tutor-actions">
+                    <button id="btn-rev-ai-one" class="tutor-btn subtle" type="button" title="AI đọc ảnh viết nháp lại">
+                      <span id="btn-rev-ai-one-lbl">AI nháp</span>
+                    </button>
+                    <button id="btn-rev-save-draft" class="tutor-btn subtle" type="button">Lưu nháp</button>
+                    <button id="btn-rev-retract" class="tutor-btn danger hidden" type="button">Thu hồi</button>
+                  </div>
+                  <button id="btn-rev-approve" class="approve-btn" type="button">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span id="btn-rev-approve-lbl">Duyệt &amp; Gửi</span>
+                  </button>
+                </div>
+
+                <details class="history-box">
+                  <summary>Lịch sử (<span id="rev-history-count">0</span>)</summary>
+                  <div id="rev-history-list"></div>
+                </details>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QR Modal -->
+    <div id="tutor-qr-modal" class="tutor-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="qr-modal-name">
+      <div class="tutor-modal">
+        <h3 id="qr-modal-name" style="font-size:16px;font-weight:800;">Học sinh</h3>
+        <div id="qr-modal-sub" style="font-size:12px;color:var(--fg-muted-aa);"></div>
+        <div id="qr-modal-host" class="tutor-modal-qr"></div>
+        <div id="qr-modal-url" class="tutor-modal-url"></div>
+        <div class="tutor-actions" style="justify-content:center;width:100%;">
+          <button id="btn-qr-copy-link" class="tutor-btn primary" type="button">Copy link</button>
+          <button id="btn-qr-download" class="tutor-btn" type="button">Tải PNG</button>
+          <button id="btn-qr-close" class="tutor-btn subtle" type="button">Đóng</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tutor-toast" class="tutor-toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- Voice ID Enrollment Modal (Siri / Bixby style Speaker Verification) -->
+    <div id="ws-voice-modal" class="tutor-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ws-voice-modal-title">
+      <div class="tutor-modal ws-voice-modal-card">
+        <div class="ws-voice-modal-head">
+          <h3 id="ws-voice-modal-title">Nhận diện giọng gọi "Cú ơi"</h3>
+          <button id="btn-ws-voice-close" class="icon-btn" type="button" title="Đóng">×</button>
+        </div>
+        <div id="ws-voice-id-mount" style="width:100%;text-align:left;"></div>
+      </div>
+    </div>
+
+    <!-- Drag & Drop Overlay -->
+    <div id="ws-drop-overlay" class="ws-drop-overlay hidden">
+      <div class="ws-drop-card">
+        <strong>Thả file vào không gian làm việc</strong>
+        <span>Tự tạo bản sao vào Ngăn 1 · Giữ nguyên file gốc trên máy</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="./formatter.js"></script>
+  <script src="./clarify.js"></script>
+  <script src="./voice.js"></script>
+  <script src="./qr.js"></script>
+  <script src="./tour.js"></script>
+  <script src="./tutor.js"></script>
+  <script src="./workspace.js"></script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "classes": [],
+  "students": [],
+  "assignments": [],
+  "submissions": {},
+  "studentNotes": [],
+  "classSummaries": {
+    "5647bce9-6c7a-4a33-8666-3307ea27a106": {
+      "assignmentId": "5647bce9-6c7a-4a33-8666-3307ea27a106",
+      "classId": "0832e70c-722c-42cc-b450-2bac40e931b1",
+      "assignmentTitle": "Bài tập Toán tuần 20",
+      "totalStudents": 3,
+      "submittedCount": 0,
+      "missingCount": 3,
+      "draftedCount": 0,
+      "approvedCount": 0,
+      "levelCounts": {
+        "Tốt": 0,
+        "Đạt": 0,
+        "Cần cố gắng": 0
+      },
+      "commonMistakes": [],
+      "aiClassNote": "",
+      "rows": [
+        {
+          "studentId": "7aba3824-2f3f-4114-bbaa-2b1f73cfba9c",
+          "studentName": "Minh An",
+          "submissionId": null,
+          "status": "missing",
+          "statusLabel": "Chưa nộp",
+          "level": "",
+          "scoreHint": "",
+          "mistakesSummary": "",
+          "progressNote": "",
+          "submittedAt": ""
+        },
+        {
+          "studentId": "2f84759e-c4b9-4473-99f4-dbff4b28f451",
+          "studentName": "Gia Huy",
+          "submissionId": null,
+          "status": "missing",
+          "statusLabel": "Chưa nộp",
+          "level": "",
+          "scoreHint": "",
+          "mistakesSummary": "",
+          "progressNote": "",
+          "submittedAt": ""
+        },
+        {
+          "studentId": "05a78203-5de6-4d37-ad3e-b7ad0e487925",
+          "studentName": "Bảo Ngọc",
+          "submissionId": null,
+          "status": "missing",
+          "statusLabel": "Chưa nộp",
+          "level": "",
+          "scoreHint": "",
+          "mistakesSummary": "",
+          "progressNote": "",
+          "submittedAt": ""
+        }
+      ],
+      "updatedAt": "2026-12-25T08:38:32.072Z"
+    },
+    "ecda38eb-e656-45c7-9f44-8e7098e683be": {
+      "assignmentId": "ecda38eb-e656-45c7-9f44-8e7098e683be",
+      "classId": "0832e70c-722c-42cc-b450-2bac40e931b1",
+      "assignmentTitle": "Bài tập Tiếng Việt tuần 20",
+      "totalStudents": 3,
+      "submittedCount": 0,
+      "missingCount": 3,
+      "draftedCount": 0,
+      "approvedCount": 0,
+      "levelCounts": {
+        "Tốt": 0,
+        "Đạt": 0,
+        "Cần cố gắng": 0
+      },
+      "commonMistakes": [],
+      "aiClassNote": "",
+      "rows": [
+        {
+          "studentId": "7aba3824-2f3f-4114-bbaa-2b1f73cfba9c",
+          "studentName": "Minh An",
+          "submissionId": null,
+          "status": "missing",
+          "statusLabel": "Chưa nộp",
+          "level": "",
+          "scoreHint": "",
+          "mistakesSummary": "",
+          "progressNote": "",
+          "submittedAt": ""
+        },
+        {
+          "studentId": "2f84759e-c4b9-4473-99f4-dbff4b28f451",
+          "studentName": "Gia Huy",
+          "submissionId": null,
+          "status": "missing",
+          "statusLabel": "Chưa nộp",
+          "level": "",
+          "scoreHint": "",
+          "mistakesSummary": "",
+          "progressNote": "",
+          "submittedAt": ""
+        },
+        {
+          "studentId": "05a78203-5de6-4d37-ad3e-b7ad0e487925",
+          "studentName": "Bảo Ngọc",
+          "submissionId": null,
+          "status": "missing",
+          "statusLabel": "Chưa nộp",
+          "level": "",
+          "scoreHint": "",
+          "mistakesSummary": "",
+          "progressNote": "",
+          "submittedAt": ""
+        }
+      ],
+      "updatedAt": "2026-12-25T08:38:32.072Z"
+    },
+    "12cbc82e-19f0-4f29-bbd3-bbadb85b28dc": {
+      "assignmentId": "12cbc82e-19f0-4f29-bbd3-bbadb85b28dc",
+      "classId": "0832e70c-722c-42cc-b450-2bac40e931b1",
+      "assignmentTitle": "Ôn tập chia số thập phân",
+      "totalStudents": 3,
+      "submittedCount": 0,
+      "missingCount": 3,
+      "draftedCount": 0,
+      "approvedCount": 0,
+      "levelCounts": {
+        "Tốt": 0,
+        "Đạt": 0,
+        "Cần cố gắng": 0
+      },
+      "commonMistakes": [],
+      "aiClassNote": "",
+      "rows": [
+        {
+          "studentId": "7aba3824-2f3f-4114-bbaa-2b1f73cfba9c",
+          "studentName": "Minh An",
+          "submissionId": null,
+          "status": "missing",
+          "statusLabel": "Chưa nộp",
+          "level": "",
+          "scoreHint": "",
+          "mistakesSummary": "",
+          "progressNote": "",
+          "submittedAt": ""
+        },
+        {
+          "studentId": "2f84759e-c4b9-4473-99f4-dbff4b28f451",
+          "studentName": "Gia Huy",
+          "submissionId": null,
+          "status": "missing",
+          "statusLabel": "Chưa nộp",
+          "level": "",
+          "scoreHint": "",
+          "mistakesSummary": "",
+          "progressNote": "",
+          "submittedAt": ""
+        },
+        {
+          "studentId": "05a78203-5de6-4d37-ad3e-b7ad0e487925",
+          "studentName": "Bảo Ngọc",
+          "submissionId": null,
+          "status": "missing",
+          "statusLabel": "Chưa nộp",
+          "level": "",
+          "scoreHint": "",
+          "mistakesSummary": "",
+          "progressNote": "",
+          "submittedAt": ""
+        }
+      ],
+      "updatedAt": "2026-12-25T08:38:32.072Z"
+    },
+    "eef616e6-416b-4b05-8ee4-c71af3964289": {
+      "assignmentId": "eef616e6-416b-4b05-8ee4-c71af3964289",
+      "classId": "0832e70c-722c-42cc-b450-2bac40e931b1",
+      "assignmentTitle": "Ôn tập chia số thập phân",
+      "totalStudents": 3,
+      "submittedCount": 0,
+      "missingCount": 3,
+      "draftedCount": 0,
+      "approvedCount": 0,
+      "levelCounts": {
+        "Tốt": 0,
+        "Đạt": 0,
+        "Cần cố gắng": 0
+      },
+      "commonMistakes": [],
+      "aiClassNote": "",
+      "rows": [
+        {
+          "studentId": "7aba3824-2f3f-4114-bbaa-2b1f73cfba9c",
+          "studentName": "Minh An",
+          "submissionId": null,
+          "status": "missing",
+          "statusLabel": "Chưa nộp",
+          "level": "",
+          "scoreHint": "",
+          "mistakesSummary": "",
+          "progressNote": "",
+          "submittedAt": ""
+        },
+        {
+          "studentId": "2f84759e-c4b9-4473-99f4-dbff4b28f451",
+          "studentName": "Gia Huy",
+          "submissionId": null,
+          "status": "missing",
+          "statusLabel": "Chưa nộp",
+          "level": "",
+          "scoreHint": "",
+          "mistakesSummary": "",
+          "progressNote": "",
+          "submittedAt": ""
+        },
+        {
+          "studentId": "05a78203-5de6-4d37-ad3e-b7ad0e487925",
+          "studentName": "Bảo Ngọc",
+          "submissionId": null,
+          "status": "missing",
+          "statusLabel": "Chưa nộp",
+          "level": "",
+          "scoreHint": "",
+          "mistakesSummary": "",
+          "progressNote": "",
+          "submittedAt": ""
+        }
+      ],
+      "updatedAt": "2026-12-25T08:38:32.072Z"
+    }
+  },
+  "sync": {
+    "lastSyncAt": "2026-12-26T12:53:36.485Z",
+    "lastPullAt": null,
+    "lastError": "",
+    "autoSyncEnabled": true,
+    "pollIntervalMs": 45000
+  }
+}

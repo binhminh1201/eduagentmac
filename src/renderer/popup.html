@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="./overlay.css" />
+  <link rel="stylesheet" href="./tour.css" />
+</head>
+<body>
+  <!-- Mode 2: Basic Summary Popup -->
+  <div id="popup-shell" class="glass-card">
+    <div class="card-header">
+      <div class="header-left">
+        <span id="status-dot" class="dot offline"></span>
+        <span id="pet-title" class="title">EduAgent</span>
+        <span id="tier-pill" class="tier-pill hidden"></span>
+      </div>
+      <div class="header-actions">
+        <button id="btn-screen-qa" class="icon-btn" title="Nhìn màn hình giúp em">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <button id="btn-open-tutor" class="icon-btn" title="Quản lý lớp học (QR, Giao bài &amp; Chấm AI)">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </button>
+        <button id="btn-open-opencode" class="icon-btn" title="Mở Không gian làm việc đầy đủ">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </button>
+        <button id="btn-desk-tidy" class="icon-btn" title="Tủ tài liệu 3 ngăn & Dọn gọn file học liệu">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        </button>
+        <button id="btn-classroom" class="icon-btn" title="Công cụ lớp học">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="8" y1="20" x2="16" y2="20"/><line x1="12" y1="16" x2="12" y2="20"/></svg>
+        </button>
+        <button id="btn-customize" class="icon-btn" title="Tùy chỉnh">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button id="btn-new-session" class="icon-btn" title="Phiên mới">+</button>
+        <button id="btn-close" class="icon-btn" title="Đóng popup">×</button>
+      </div>
+    </div>
+
+    <!-- Non-intrusive OTA Update Pill (only visible when staged update is ready) -->
+    <div id="popup-update-bar" class="update-bar hidden">
+      <span id="popup-update-text" class="update-bar-text">Đã tải xong bản mới</span>
+      <button id="btn-popup-update" class="update-pill" title="Bấm khi rảnh tay để khởi động lại và cập nhật (~2 giây)">Khởi động lại để cập nhật →</button>
+    </div>
+
+    <!-- UTC Context Session Window Strip -->
+    <div id="session-bar" class="session-bar">
+      <div class="session-left">
+        <span class="session-label">Phiên</span>
+        <select id="session-window-select" class="session-select">
+          <option value="15">15 phút</option>
+          <option value="30">30 phút</option>
+          <option value="60">1 giờ</option>
+          <option value="180">3 giờ</option>
+          <option value="360">6 giờ</option>
+          <option value="720">12 giờ</option>
+          <option value="1440">1 ngày</option>
+          <option value="0">Tách mới</option>
+          <option value="custom">Tùy chọn</option>
+        </select>
+        <div id="session-custom-wrap" class="session-custom hidden">
+          <input id="session-custom-val" type="number" min="5" max="10080" step="5" value="90" />
+          <span>p</span>
+        </div>
+        <span class="help-badge" tabindex="0">?</span>
+        <div class="help-tooltip" role="tooltip">Gom mọi câu hỏi trong cùng khung giờ thực (UTC+7) vào chung 1 hội thoại để tối ưu ngữ cảnh.</div>
+      </div>
+      <div class="session-right">
+        <button id="btn-wake-toggle" class="wake-pill" title="Đang lắng nghe gọi 'Cú ơi...' (bấm để bật/tắt · chuột phải để cài Giọng mẫu Voice ID)">
+          <span class="wake-pill-dot"></span>
+          <span id="wake-pill-label">Cú ơi</span>
+        </button>
+        <span id="session-utc-badge" class="session-utc-badge">--:--</span>
+      </div>
+    </div>
+
+    <!-- Drop Preset View -->
+    <div id="drop-body" class="hidden"></div>
+
+    <!-- Classroom View -->
+    <div id="classroom-panel" class="sub-panel hidden">
+      <div class="classroom-row">
+        <div class="timer-box">
+          <div id="timer-display">03:00</div>
+          <div class="timer-btns">
+            <button class="chip-btn" data-sec="60">1p</button>
+            <button class="chip-btn" data-sec="180">3p</button>
+            <button class="chip-btn" data-sec="300">5p</button>
+            <button id="btn-timer-toggle" class="chip-btn primary">Chạy</button>
+          </div>
+        </div>
+        <div class="picker-box">
+          <div id="picker-result">Số --</div>
+          <div class="picker-controls">
+            <input id="picker-max" type="number" min="5" max="60" value="38" />
+            <button id="btn-pick-student" class="chip-btn primary">Quay</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Offline English TTS (Chotu-TTS v0.3, 0.95MB ONNX) -->
+      <div class="en-tts-box">
+        <div class="en-tts-head">
+          <span>Phát âm Tiếng Anh (Offline)</span>
+          <select id="en-tts-voice">
+            <option value="af_heart">US Nữ</option>
+            <option value="am_michael">US Nam</option>
+            <option value="bf_emma">UK Nữ</option>
+            <option value="bm_lewis">UK Nam</option>
+          </select>
+        </div>
+        <textarea id="en-tts-input" rows="2" placeholder="Nhập từ hoặc câu tiếng Anh (vd: Good morning, class!)..."></textarea>
+        <div class="en-tts-actions">
+          <span id="en-tts-meta" class="en-tts-meta">Chotu-TTS 24kHz</span>
+          <div style="display:flex;gap:5px;">
+            <button id="btn-en-play" class="chip-btn primary">Đọc ngay</button>
+            <button id="btn-en-save" class="chip-btn">Lưu WAV</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pet Studio & Settings View -->
+    <div id="customize-panel" class="pet-studio-panel hidden">
+      <div class="pet-studio-stage">
+        <div class="studio-hero-row">
+          <button id="studio-pet-preview" class="studio-pedestal" type="button" title="Bấm vào Pet để đổi biểu cảm"></button>
+          <div class="studio-hero-meta">
+            <div class="studio-name-row">
+              <input id="cfg-name" type="text" maxlength="26" placeholder="Tên trợ lý..." title="Đặt tên cho Pet" />
+              <button id="btn-pet-random" class="btn-dice" type="button" title="Phối ngẫu nhiên một phong cách mới">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/></svg>
+                <span>Tự phối</span>
+              </button>
+            </div>
+            <div id="studio-look-caption" class="studio-look-caption">Cú Mèo · Kính tròn</div>
+            <div class="studio-chat-tip">Mẹo: nhắn <em>“tự chỉnh pet cho đẹp”</em> trong chat cũng được!</div>
+          </div>
+        </div>
+        <div id="studio-presets" class="preset-strip" aria-label="Bộ sưu tập phối sẵn"></div>
+      </div>
+
+      <div class="studio-section">
+        <div class="studio-sec-head">
+          <span>Nhân vật đồng hành</span>
+        </div>
+        <div id="studio-skins" class="skin-card-grid" role="radiogroup" aria-label="Chọn nhân vật"></div>
+      </div>
+
+      <div class="studio-section">
+        <div class="studio-sec-head">
+          <span>Màu sắc chủ đạo</span>
+          <span id="studio-color-label" class="studio-sec-sub">Đỏ gạch</span>
+        </div>
+        <div class="swatch-row-wrap">
+          <div id="studio-swatches" class="swatch-bar" role="radiogroup" aria-label="Chọn màu"></div>
+          <label class="swatch-custom" title="Tự chọn màu bất kỳ">
+            <input id="cfg-color" type="color" value="#d64631" />
+            <span class="swatch-custom-ring"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="studio-section wardrobe-box">
+        <div class="wardrobe-tabs" role="tablist" aria-label="Tủ phụ kiện">
+          <button type="button" class="wtab-btn active" data-wtab="headwear">Đội đầu <span class="wtab-dot hidden"></span></button>
+          <button type="button" class="wtab-btn" data-wtab="eyewear">Mắt &amp; Kính <span class="wtab-dot hidden"></span></button>
+          <button type="button" class="wtab-btn" data-wtab="neckwear">Phụ kiện cổ <span class="wtab-dot hidden"></span></button>
+        </div>
+        <div id="studio-wardrobe-grid" class="wardrobe-grid"></div>
+      </div>
+
+      <div class="studio-sys-box">
+        <div id="popup-voice-id-mount"></div>
+        <div class="studio-sys-row">
+          <label for="model-select">Mô hình AI</label>
+          <select id="model-select">
+            <option value="">Tự động (Tối ưu)</option>
+            <option value="opencode/muse-ember-1.1-free#medium">Muse Ember</option>
+            <option value="opencode/hy4-flash-free#high">Hy4 Flash</option>
+            <option value="opencode/deepseek-v4.1-flash-free#high">DeepSeek 4.1</option>
+            <option value="opencode/subq-savant-1.4-free#high">SubQ Savant</option>
+            <option value="opencode/nemotron-3.5-super-vl-free#medium">Nemotron VL</option>
+          </select>
+        </div>
+        <div id="auth-status-line" class="auth-status-line hidden"></div>
+        <div id="update-status-line" class="auth-status-line"></div>
+        <div class="custom-footer">
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button id="btn-save-custom" class="chip-btn primary">Xong</button>
+            <button id="btn-start-tour" class="chip-btn" title="Chạy lại hướng dẫn 10 bước chỉ tận tay">Hướng dẫn</button>
+            <button id="btn-open-guide" class="chip-btn">3 ngăn</button>
+            <button id="btn-check-update" class="chip-btn" title="Kiểm tra phiên bản mới">Cập nhật</button>
+          </div>
+          <div style="display:flex;gap:5px;">
+            <button id="btn-auth-logout" class="chip-btn hidden">Đổi mã</button>
+            <button id="btn-quit-app" class="chip-btn danger">Thoát</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2-Step Onboarding: Step 1 Welcome & Quick Profile -> Step 2 3-Drawer Data Safety -->
+    <div id="onboarding-panel" class="steward-panel hidden">
+      <!-- Step 1: Self-Introduction & Quick Teacher Profile -->
+      <div id="ob-step-1" class="ob-step">
+        <div class="steward-head">
+          <div class="steward-title">Chào mừng đến với EduAgent!</div>
+          <span class="vault-badge">Bước 1/2</span>
+        </div>
+
+        <div class="ob-intro-card">
+          Em là <strong>EduAgent</strong> — trợ lý AI dành cho giáo viên: soạn giáo án CV 2345, phiếu bài tập có dòng kẻ, nhận xét Thông tư 27, quản lý lớp học và bảo mật dữ liệu học sinh tại máy.
+        </div>
+
+        <div class="ob-form">
+          <div class="ob-field">
+            <label for="ob-name">Thầy/cô muốn em xưng hô thế nào?</label>
+            <input id="ob-name" type="text" placeholder="Vd: Cô Lan, Thầy Minh..." autocomplete="off" />
+          </div>
+          <div class="ob-row-2">
+            <div class="ob-field">
+              <label for="ob-class">Lớp đang dạy</label>
+              <input id="ob-class" type="text" placeholder="Vd: 3A2" autocomplete="off" />
+            </div>
+            <div class="ob-field">
+              <label for="ob-count">Sĩ số</label>
+              <input id="ob-count" type="number" min="1" max="80" placeholder="Vd: 35" />
+            </div>
+          </div>
+          <div class="ob-field">
+            <label for="ob-curriculum">Bộ sách giáo khoa</label>
+            <select id="ob-curriculum">
+              <option value="">— Chọn sau —</option>
+              <option value="Kết Nối Tri Thức">Kết Nối Tri Thức với cuộc sống</option>
+              <option value="Chân Trời Sáng Tạo">Chân Trời Sáng Tạo</option>
+              <option value="Cánh Diều">Cánh Diều</option>
+              <option value="Khác">Bộ sách khác</option>
+            </select>
+          </div>
+          <div class="ob-field">
+            <label for="ob-subjects">Môn dạy chính</label>
+            <input id="ob-subjects" type="text" placeholder="Vd: Toán, Tiếng Việt, Đạo đức..." autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="steward-footer">
+          <button id="btn-ob-skip" class="chip-btn">Để sau</button>
+          <button id="btn-ob-next" class="chip-btn primary" style="flex:1;padding:7px;">Tiếp tục →</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Visual 3-Drawer Data Boundary Diagram -->
+      <div id="ob-step-2" class="ob-step hidden">
+        <div class="steward-head">
+          <div class="steward-title">Sơ đồ Tủ 3 ngăn</div>
+          <span class="vault-badge">Bước 2/2 · An toàn</span>
+        </div>
+
+        <div class="flow-diagram" aria-label="Sơ đồ cấu trúc 3 ngăn và bảo mật dữ liệu">
+          <!-- Layer 1: User files -->
+          <div class="flow-source">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span>File trên máy thầy/cô</span>
+          </div>
+
+          <div class="flow-connector">
+            <svg viewBox="0 0 20 18" width="14" height="14" aria-hidden="true"><path d="M10 1v12m-4-4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Chỉ tạo bản sao · Giữ nguyên gốc</span>
+          </div>
+
+          <!-- Layer 2: Scoped 3-drawer vault -->
+          <div class="vault-frame">
+            <div class="vault-tag">
+              <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>Khóa phạm vi trong Tủ</span>
+            </div>
+            <div class="drawer-flow">
+              <button class="drawer-box" data-open="originals" title="Bấm mở Ngăn 1">
+                <span class="drawer-num">1</span>
+                <strong>Gốc</strong>
+                <span>Chỉ đọc</span>
+              </button>
+              <span class="drawer-arrow" aria-hidden="true">→</span>
+              <div class="drawer-box muted">
+                <span class="drawer-num">2</span>
+                <strong>Nháp</strong>
+                <span>Xóa 24h</span>
+              </div>
+              <span class="drawer-arrow" aria-hidden="true">→</span>
+              <button class="drawer-box accent" data-open="deliverables" title="Bấm mở Ngăn 3">
+                <span class="drawer-num">3</span>
+                <strong>Thành phẩm</strong>
+                <span>Sẵn dùng</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flow-connector shield-arrow">
+            <svg viewBox="0 0 20 18" width="14" height="14" aria-hidden="true"><path d="M10 1v12m-4-4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+
+          <!-- Layer 3: Local PII Shield -> AI -->
+          <div class="flow-shield-row">
+            <div class="shield-pill">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              <span>Tự che SĐT · CCCD tại máy</span>
+            </div>
+            <span class="drawer-arrow ok" aria-hidden="true">→</span>
+            <div class="ai-node">AI</div>
+          </div>
+        </div>
+
+        <div class="steward-footer">
+          <button id="btn-ob-back" class="chip-btn">← Quay lại</button>
+          <button id="btn-ob-done" class="chip-btn primary" style="flex:1;padding:7px;" title="Tự tạo lối tắt Tủ ngoài Desktop và vào trợ lý">Bắt đầu làm việc</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1-Click Safe Desk Organizer Panel -->
+    <div id="tidy-panel" class="steward-panel hidden">
+      <div class="steward-head">
+        <div class="steward-title">Tủ tài liệu &amp; Dọn gọn</div>
+        <div style="display:flex;gap:4px;">
+          <button class="chip-btn" data-open="originals">Ngăn gốc</button>
+          <button class="chip-btn primary" data-open="deliverables">Thành phẩm</button>
+          <button class="chip-btn" data-open="backups" title="Bản dự phòng tự lưu 7 ngày">Khôi phục</button>
+        </div>
+      </div>
+      <div id="tidy-status" class="tidy-status">Bấm "Quét file" để tìm giáo án, đề thi đang nằm lẻ ngoài Desktop / Tải xuống (không xóa file gốc).</div>
+      <div id="tidy-list" class="tidy-list"></div>
+      <div class="steward-footer">
+        <button id="btn-tidy-scan" class="chip-btn">Quét lại</button>
+        <div style="display:flex;gap:5px;">
+          <button id="btn-tidy-close" class="chip-btn">Đóng</button>
+          <button id="btn-tidy-apply" class="chip-btn primary hidden">Gom bản sao vào Tủ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Activation Gate (shown only when Control Plane URL is set and account not active) -->
+    <div id="auth-gate" class="auth-gate hidden">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+        <div class="auth-gate-title">Kích hoạt tài khoản</div>
+        <div style="display:flex;gap:4px;">
+          <button id="btn-mode-key" class="chip-btn primary" style="padding:2px 8px;font-size:11px;">Mã</button>
+          <button id="btn-mode-acc" class="chip-btn" style="padding:2px 8px;font-size:11px;">Tài khoản</button>
+        </div>
+      </div>
+      <p id="auth-gate-msg" class="auth-gate-msg">Nhập mã kích hoạt hoặc tài khoản được cấp.</p>
+      <div id="auth-key-fields">
+        <input id="auth-key-input" type="text" placeholder="Mã kích hoạt (TP-PRO-XXXX-XXXX-XXXX)" />
+      </div>
+      <div id="auth-acc-fields" class="hidden" style="display:flex;flex-direction:column;gap:6px;">
+        <input id="auth-login-input" type="text" placeholder="Email / SĐT / Mã GV" />
+        <input id="auth-pass-input" type="password" placeholder="Mật khẩu" />
+      </div>
+      <button id="btn-auth-submit" class="chip-btn primary" style="width:100%;padding:7px;">Xác nhận</button>
+    </div>
+
+    <!-- Main Chat Summary View -->
+    <div id="assistant-body">
+      <div id="pinned-actions" class="chip-wrap hidden"></div>
+      <div id="chat-feed" class="chat-feed"></div>
+      <div id="touch-receipt" class="touch-receipt hidden"></div>
+      <div id="artifacts-bar" class="artifacts-bar hidden"></div>
+
+      <div id="popup-composer" class="input-row popup-composer">
+        <div id="attached-bar" class="popup-previews hidden"></div>
+        <textarea id="prompt-input" rows="1" placeholder="Nhắn EduAgent, dán ảnh (Ctrl+V) hoặc kéo thả file..."></textarea>
+        <div class="popup-composer-bar">
+          <div class="popup-composer-left">
+            <input id="popup-file-picker" type="file" multiple class="hidden" />
+            <button id="btn-attach" class="popup-ghost-btn" type="button" aria-label="Đính kèm file hoặc ảnh" title="Đính kèm file / ảnh">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+            </button>
+            <button id="btn-mic" class="popup-ghost-btn mic-btn" type="button" aria-label="Nói tiếng Việt" title="Nói tiếng Việt (Alt+V)">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </button>
+          </div>
+          <div class="popup-composer-right">
+            <button id="btn-send" class="send-btn" type="button" aria-label="Gửi" title="Gửi (Enter)">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+            <button id="btn-abort" class="abort-btn hidden" type="button" aria-label="Dừng" title="Dừng">■</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./formatter.js"></script>
+  <script src="./clarify.js"></script>
+  <script src="./voice.js"></script>
+  <script src="./tour.js"></script>
+  <script src="./pet-svg.js"></script>
+  <script src="./popup.js"></script>
+</body>
+</html>

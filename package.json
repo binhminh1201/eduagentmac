@@ -1,0 +1,138 @@
+{
+  "name": "eduagent",
+  "productName": "EduAgent",
+  "version": "0.2.10",
+  "description": "All-in-One Floating Pet + OpenCode Infinite + Offline Vietnamese Voice assistant",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --win nsis",
+    "dist:mac": "electron-builder --mac dir",
+    "ota": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/publish-ota.ps1"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "vn.eduagent.desktop",
+    "productName": "EduAgent",
+    "asar": true,
+    "compression": "maximum",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "package.json",
+      "src/**/*",
+      "!src/**/__pycache__/**",
+      "!src/voice_worker.py",
+      "!src/screen_worker.py"
+    ],
+    "extraResources": [
+      {
+        "from": ".opencode-bundle",
+        "to": "opencode"
+      },
+      {
+        "from": "src/voice_worker.py",
+        "to": "voice/voice_worker.py"
+      },
+      {
+        "from": "src/screen_worker.py",
+        "to": "screen/screen_worker.py"
+      },
+      {
+        "from": ".models/sherpa-onnx-zipformer-vi-30M-int8-2026-02-09",
+        "to": "models/sherpa-onnx-zipformer-vi-30M-int8-2026-02-09",
+        "filter": [
+          "**/*",
+          "!test_wavs/**"
+        ]
+      },
+      {
+        "from": ".models/chotu-tts-v0.3",
+        "to": "models/chotu-tts-v0.3"
+      },
+      {
+        "from": ".models/speaker-id",
+        "to": "models/speaker-id"
+      },
+      {
+        "from": ".python-embed",
+        "to": "python",
+        "filter": [
+          "**/*",
+          "!**/__pycache__/**"
+        ]
+      },
+      {
+        "from": "workspace",
+        "to": "workspace-seed",
+        "filter": [
+          "AGENTS.md",
+          ".assistant/sky_actions.json",
+          ".assistant/lib/primary_office_kit.py",
+          ".assistant/lib/pii_guard.py"
+        ]
+      },
+      {
+        "from": "seed-defaults",
+        "to": "workspace-seed/.assistant",
+        "filter": [
+          "ui_config.json",
+          "user_state.yaml"
+        ]
+      },
+      {
+        "from": "requirements.txt",
+        "to": "requirements.txt"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "EduAgent",
+      "artifactName": "EduAgent-AllInOne-Setup-${version}.exe"
+    },
+    "mac": {
+      "category": "public.app-category.education",
+      "icon": "assets/icon.png",
+      "identity": null,
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "EduAgent-mac-${arch}.${ext}",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "EduAgent cần quyền Micro để nghe giọng nói tiếng Việt offline.",
+        "NSScreenCaptureUsageDescription": "EduAgent cần quyền Ghi màn hình để đọc nội dung và khoanh vùng hỗ trợ trên màn hình.",
+        "NSAppleEventsUsageDescription": "EduAgent cần quyền tự động hóa để nhận diện cửa sổ đang mở và hỗ trợ điều khiển slide."
+      }
+    }
+  }
+}

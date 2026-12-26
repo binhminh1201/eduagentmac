@@ -1,0 +1,48 @@
+{
+  "pinned": [],
+  "dropPresets": {
+    "image_pdf": [
+      {
+        "label": "Chuyển thành Phiếu Word có dòng kẻ tiểu học",
+        "role": "vision",
+        "prompt": "Đọc toàn bộ nội dung từ file đính kèm này, biên tập lại cho sạch đẹp phù hợp lớp trong user_state.yaml rồi dùng primary_office_kit.py xuất ra file .docx có dòng kẻ viết tay."
+      },
+      {
+        "label": "Tạo 1 đề tương tự (đổi số liệu / câu hỏi)",
+        "role": "vision",
+        "prompt": "Phân tích cấu trúc và mức độ kiến thức của file đính kèm, tạo một đề mới tương đương nhưng đổi số liệu và câu hỏi, dùng primary_office_kit.py xuất file .docx kèm đáp án."
+      }
+    ],
+    "excel": [
+      {
+        "label": "Điền tự động nhận xét Thông tư 27 vào file mẫu",
+        "role": "worker",
+        "prompt": "Đọc kỹ cấu trúc cột/dòng của file Excel đính kèm (giữ nguyên toàn bộ định dạng gốc, tạo bản sao _da_dien.xlsx), viết nhận xét Thông tư 27 cụ thể theo từng mức độ không trùng lặp nhàm chán."
+      },
+      {
+        "label": "Thống kê nhanh học sinh cần rèn thêm",
+        "role": "worker",
+        "prompt": "Đọc file Excel đính kèm, lọc danh sách các em ở mức Cần cố gắng hoặc điểm thấp kèm nhận xét ngắn gọn những kỹ năng cần bồi dưỡng thêm."
+      }
+    ],
+    "word": [
+      {
+        "label": "Rà soát chuẩn Công văn 2345 & tinh gọn",
+        "role": "orchestrator",
+        "prompt": "Đọc file Word đính kèm, kiểm tra xem đã đủ 4 hoạt động theo Công văn 2345 và Yêu cầu cần đạt GDPT 2018 chưa, đề xuất chỉnh sửa gọn gàng."
+      },
+      {
+        "label": "Tạo phiếu bài tập thực hành từ giáo án này",
+        "role": "worker",
+        "prompt": "Dựa trên nội dung file giáo án Word đính kèm, soạn 1 phiếu luyện tập ngắn gọn cho học sinh và xuất file .docx bằng primary_office_kit.py."
+      }
+    ],
+    "default": [
+      {
+        "label": "Tóm tắt & đề xuất cách dùng cho bài dạy tuần này",
+        "role": "orchestrator",
+        "prompt": "Đọc file đính kèm, tóm tắt các ý dùng được cho bài dạy tuần này trong user_state.yaml."
+      }
+    ]
+  }
+}

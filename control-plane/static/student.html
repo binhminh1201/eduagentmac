@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#fff7f1" />
+  <title>EduAgent — Góc Học Tập</title>
+  <style>
+    /* EduAgent Mobile — Ultra-Minimal 3-Page DaybookShell */
+    :root {
+      --fg-paper: #fff7f1;
+      --fg-surface: #ffebe1;
+      --fg-card: #fffaf6;
+      --fg-input: #ffffff;
+      --fg-ink: #4c2024;
+      --fg-muted: #754945;
+      --fg-border: #edd0c5;
+      --fg-border-strong: #dfb5a6;
+      --fg-accent: #d64631;
+      --fg-accent-hover: #be3824;
+      --fg-accent-soft: #ffe2d5;
+      --fg-track: #ffb47b;
+      --fg-ink-deep: #972414;
+      --fg-ok: #15803d;
+      --fg-ok-bg: #edf8f0;
+      --fg-ok-border: #b8e0c4;
+      --fg-warn: #a14a07;
+      --fg-warn-bg: #fff7ed;
+      --fg-warn-border: #fed7aa;
+      --fg-danger: #c81e1e;
+      --fg-danger-bg: #fef2f2;
+      --fg-danger-border: #fecaca;
+      --fg-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--fg-paper);
+      color: var(--fg-ink);
+      font-size: 15.5px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(82px + env(safe-area-inset-bottom));
+    }
+
+    :focus-visible { outline: 2px solid var(--fg-accent); outline-offset: 2px; }
+    .hidden { display: none !important; }
+
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 12px 14px 16px;
+    }
+
+    /* BrushLoop Loader */
+    @keyframes brush-spin { to { transform: rotate(360deg); } }
+    .brush-loop { animation: brush-spin 1.1s linear infinite; flex-shrink: 0; }
+
+    .loading-card {
+      margin-top: 36px;
+      background: var(--fg-card);
+      border: 1.5px solid var(--fg-border-strong);
+      border-radius: 14px;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      color: var(--fg-muted);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* Compact 1-Strip Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--fg-card);
+      border: 1.5px solid var(--fg-border-strong);
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-orb {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--fg-paper);
+      border: 2px solid var(--fg-accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .stu-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--fg-ink);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stu-sub {
+      font-size: 12.2px;
+      color: var(--fg-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      border: 1px solid var(--fg-border-strong);
+      background: var(--fg-paper);
+      color: var(--fg-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:active { background: var(--fg-accent-soft); border-color: var(--fg-accent); }
+
+    /* Page Container (1 Page Visible at a Time) */
+    .page { display: flex; flex-direction: column; gap: 12px; }
+
+    .schedule-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--fg-surface);
+      border: 1px solid var(--fg-border-strong);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--fg-ink);
+    }
+
+    .schedule-chip svg { color: var(--fg-accent); flex-shrink: 0; }
+
+    .card {
+      background: var(--fg-card);
+      border: 1.5px solid var(--fg-border-strong);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sec-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--fg-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 0 2px;
+    }
+
+    /* Pills */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.6px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .pill.ok { background: var(--fg-ok-bg); color: var(--fg-ok); border: 1px solid var(--fg-ok-border); }
+    .pill.warn { background: var(--fg-warn-bg); color: var(--fg-warn); border: 1px solid var(--fg-warn-border); }
+    .pill.danger { background: var(--fg-danger-bg); color: var(--fg-danger); border: 1px solid var(--fg-danger-border); }
+    .pill.neutral { background: var(--fg-surface); color: var(--fg-muted); border: 1px solid var(--fg-border); }
+
+    /* Page 1: Assignments & Materials */
+    .asn-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .asn-card {
+      background: var(--fg-card);
+      border: 1.5px solid var(--fg-border-strong);
+      border-radius: 14px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .asn-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .asn-title { font-size: 15.5px; font-weight: 800; color: var(--fg-ink); line-height: 1.3; }
+    .asn-desc { font-size: 13.5px; color: var(--fg-muted); white-space: pre-wrap; }
+
+    .mat-wrap { display: flex; flex-direction: column; gap: 8px; }
+
+    .mat-pdf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 11px;
+      background: var(--fg-paper);
+      border: 1px solid var(--fg-border-strong);
+    }
+
+    .mat-pdf-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+
+    .mat-badge {
+      padding: 4px 7px;
+      border-radius: 7px;
+      background: var(--fg-accent-soft);
+      color: var(--fg-ink-deep);
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .mat-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--fg-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mat-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    .mat-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--fg-accent);
+      background: var(--fg-accent);
+      color: #ffffff;
+      font-size: 12.6px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .mat-btn.ghost {
+      border-color: var(--fg-border-strong);
+      background: var(--fg-card);
+      color: var(--fg-ink);
+    }
+
+    .mat-img-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 8px;
+    }
+
+    .mat-img-thumb {
+      border: 1.5px solid var(--fg-border-strong);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #ffffff;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .mat-img-thumb img { width: 100%; height: 150px; object-fit: cover; display: block; }
+
+    .asn-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--fg-border);
+      font-size: 12.4px;
+      color: var(--fg-muted);
+    }
+
+    .btn-go-submit {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--fg-accent);
+      background: var(--fg-accent-soft);
+      color: var(--fg-ink-deep);
+      font-family: inherit;
+      font-size: 13.2px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Page 2: Submit Photos */
+    select, textarea {
+      width: 100%;
+      min-height: 46px;
+      border: 1.5px solid var(--fg-border-strong);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--fg-ink);
+      background: var(--fg-input);
+      outline: none;
+    }
+
+    select:focus, textarea:focus { border-color: var(--fg-accent); }
+
+    .capture-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-capture {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 92px;
+      padding: 12px 10px;
+      border-radius: 13px;
+      border: 1.5px dashed var(--fg-accent);
+      background: var(--fg-accent-soft);
+      color: var(--fg-ink-deep);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-capture.secondary {
+      border-style: solid;
+      border-color: var(--fg-border-strong);
+      background: var(--fg-paper);
+      color: var(--fg-ink);
+    }
+
+    .compress-info {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.6px;
+      font-weight: 700;
+      color: var(--fg-ok);
+      background: var(--fg-ok-bg);
+      border: 1px solid var(--fg-ok-border);
+      border-radius: 9px;
+      padding: 7px 10px;
+    }
+    .compress-info.show { display: flex; }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .preview-item {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1.5px solid var(--fg-border-strong);
+      aspect-ratio: 3 / 4;
+      background: var(--fg-surface);
+    }
+
+    .preview-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .preview-size {
+      position: absolute;
+      left: 4px;
+      bottom: 4px;
+      background: rgba(76, 32, 36, 0.84);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 6px;
+    }
+
+    .preview-del {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid #fff;
+      background: var(--fg-danger);
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      border-radius: 12px;
+      background: var(--fg-accent);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .status-banner {
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 13.2px;
+      font-weight: 600;
+      display: none;
+    }
+    .status-banner.ok { display: block; background: var(--fg-ok-bg); color: var(--fg-ok); border: 1px solid var(--fg-ok-border); }
+    .status-banner.err { display: block; background: var(--fg-danger-bg); color: var(--fg-danger); border: 1px solid var(--fg-danger-border); }
+
+    /* Page 3: Teacher Feedback + Student Contribution Feedback */
+    .fb-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .fb-card {
+      background: var(--fg-ok-bg);
+      border: 1.5px solid var(--fg-ok-border);
+      border-radius: 13px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .fb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .fb-asn { font-size: 14.5px; font-weight: 800; color: var(--fg-ink); }
+    .fb-body {
+      font-size: 14.5px;
+      color: var(--fg-ink);
+      background: var(--fg-card);
+      border: 1px solid var(--fg-ok-border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      white-space: pre-wrap;
+    }
+    .fb-time { font-size: 11.5px; color: var(--fg-muted); font-weight: 600; }
+
+    .note-sent-list { display: flex; flex-direction: column; gap: 7px; }
+    .note-sent-item {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--fg-paper);
+      border: 1px solid var(--fg-border);
+      font-size: 13.6px;
+    }
+    .note-sent-time { font-size: 11px; color: var(--fg-muted); margin-top: 3px; }
+
+    .empty-box {
+      padding: 20px 14px;
+      text-align: center;
+      color: var(--fg-muted);
+      font-size: 13.6px;
+      background: var(--fg-card);
+      border-radius: 13px;
+      border: 1.5px dashed var(--fg-border-strong);
+    }
+
+    /* Fullscreen Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(36, 22, 24, 0.94);
+      display: flex;
+      flex-direction: column;
+      padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+    }
+    .lightbox-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; color: #fff7f1; font-size: 13.5px; font-weight: 700; }
+    .lightbox-stage { flex: 1; min-height: 0; overflow: auto; display: flex; align-items: center; justify-content: center; }
+    .lightbox-stage img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
+
+    /* Bottom 3-Page Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: var(--fg-card);
+      border-top: 1.5px solid var(--fg-border-strong);
+      padding: 6px 10px max(8px, env(safe-area-inset-bottom));
+    }
+
+    .bottom-nav-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .nav-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 52px;
+      padding: 5px 6px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--fg-muted);
+      font-family: inherit;
+      font-size: 11.8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: var(--fg-accent-soft);
+      border-color: var(--fg-border-strong);
+      color: var(--fg-ink-deep);
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 4px;
+      right: 15%;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--fg-accent);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-badge.zero { display: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="loading-screen" class="wrap">
+    <div class="loading-card" role="status" aria-live="polite">
+      <svg class="brush-loop" viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
+        <circle cx="14" cy="14" r="10" fill="none" stroke="var(--fg-track)" stroke-width="2.6" stroke-dasharray="18 45" stroke-linecap="round" />
+        <circle cx="14" cy="14" r="10" fill="none" stroke="var(--fg-accent)" stroke-width="2.8" stroke-dasharray="28 36" stroke-linecap="round" />
+      </svg>
+      <span>Đang tải...</span>
+    </div>
+  </div>
+
+  <div id="error-screen" class="wrap hidden">
+    <div class="card" role="alert" style="margin-top:40px;text-align:center;">
+      <strong style="color:var(--fg-danger);">Không mở được trang</strong>
+      <p id="error-msg" style="font-size:13.8px;color:var(--fg-muted);">Liên kết đã thay đổi. Nhắn thầy/cô gửi mã QR mới.</p>
+    </div>
+  </div>
+
+  <div id="app" class="wrap hidden">
+    <!-- Minimal 1-Line Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="brand-orb" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="26" height="26"><path d="M16 19 L22 11 L27 19 Z" fill="#d64631"/><path d="M48 19 L42 11 L37 19 Z" fill="#d64631"/><ellipse cx="32" cy="36" rx="18" ry="17" fill="#d64631"/><circle cx="24" cy="32" r="4.3" fill="#fff"/><circle cx="40" cy="32" r="4.3" fill="#fff"/><circle cx="24.5" cy="32" r="2.1" fill="#4c2024"/><circle cx="40.5" cy="32" r="2.1" fill="#4c2024"/><path d="M29 39 L32 42 L35 39" stroke="#ffb47b" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+        </span>
+        <div style="min-width:0;">
+          <div id="student-name" class="stu-name">Học sinh</div>
+          <div id="class-meta" class="stu-sub">Lớp học</div>
+        </div>
+      </div>
+      <button id="btn-refresh" class="icon-btn" type="button" aria-label="Tải lại">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      </button>
+    </header>
+
+    <main>
+      <!-- PAGE 1: Lịch & Bài -->
+      <section id="block-schedule" class="page" aria-label="Lịch học và bài tập">
+        <div id="schedule-pill" class="schedule-chip hidden">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span id="schedule-text"></span>
+        </div>
+        <div id="asn-list" class="asn-list"></div>
+      </section>
+
+      <!-- PAGE 2: Nộp bài -->
+      <section id="block-submit" class="page hidden" aria-label="Chụp ảnh nộp bài">
+        <div class="card">
+          <select id="submit-asn-select" aria-label="Chọn bài cần nộp"></select>
+
+          <input id="input-camera" type="file" accept="image/*" capture="environment" class="hidden" />
+          <input id="input-gallery" type="file" accept="image/*" multiple class="hidden" />
+
+          <div class="capture-row">
+            <button id="btn-camera" class="btn-capture" type="button">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              <span>Chụp vở</span>
+            </button>
+            <button id="btn-gallery" class="btn-capture secondary" type="button">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span>Thư viện</span>
+            </button>
+          </div>
+
+          <div id="compress-info" class="compress-info" role="status" aria-live="polite"></div>
+          <div id="preview-grid" class="preview-grid hidden"></div>
+
+          <textarea id="submit-note" rows="2" maxlength="400" placeholder="Ghi chú thêm (không bắt buộc)..."></textarea>
+
+          <button id="btn-submit" class="btn-primary" type="button" disabled>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            <span id="btn-submit-lbl">Gửi bài</span>
+          </button>
+          <div id="submit-status" class="status-banner" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- PAGE 3: Nhận xét & Góp ý của học sinh -->
+      <section id="block-feedback" class="page hidden" aria-label="Nhận xét và góp ý">
+        <div class="sec-title">Nhận xét của thầy/cô</div>
+        <div id="fb-list" class="fb-list"></div>
+
+        <div class="sec-title" style="margin-top:4px;">Góp ý gửi thầy/cô</div>
+        <div class="card">
+          <textarea id="student-fb-input" rows="2" maxlength="600" placeholder="Bài nào còn khó, muốn ôn thêm phần nào cứ nhắn thầy/cô..."></textarea>
+          <button id="btn-send-student-fb" class="btn-primary" type="button">
+            <span id="btn-send-student-fb-lbl">Gửi góp ý</span>
+          </button>
+          <div id="student-fb-status" class="status-banner" role="status" aria-live="polite"></div>
+          <div id="student-notes-list" class="note-sent-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Fullscreen Image Lightbox -->
+  <div id="mat-lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Xem ảnh đề bài">
+    <div class="lightbox-bar">
+      <span id="lb-title">Đề bài</span>
+      <div style="display:flex;gap:8px;">
+        <a id="lb-dl" class="mat-btn ghost" href="#" download>Tải</a>
+        <button id="lb-close" class="mat-btn" type="button">Đóng</button>
+      </div>
+    </div>
+    <div class="lightbox-stage">
+      <img id="lb-img" src="" alt="Ảnh đề bài" />
+    </div>
+  </div>
+
+  <!-- Bottom 3-Page Tab Bar -->
+  <nav id="bottom-nav" class="bottom-nav hidden" role="tablist" aria-label="3 trang chính">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" type="button" role="tab" aria-selected="true" data-page="block-schedule">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Lịch &amp; Bài</span>
+        <span id="badge-pending" class="nav-badge zero">0</span>
+      </button>
+      <button class="nav-btn" type="button" role="tab" aria-selected="false" data-page="block-submit">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span>Nộp bài</span>
+      </button>
+      <button class="nav-btn" type="button" role="tab" aria-selected="false" data-page="block-feedback">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>Nhận xét</span>
+        <span id="badge-feedback" class="nav-badge zero">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    (function () {
+      const pathParts = window.location.pathname.split("/").filter(Boolean);
+      const token = pathParts.length >= 2 && pathParts[0] === "s" ? pathParts[1] : "";
+
+      const MAX_PHOTOS = 6;
+      const MAX_LONG_EDGE = 1440;
+      const TARGET_MAX_BYTES = 360 * 1024;
+      const PAGES = ["block-schedule", "block-submit", "block-feedback"];
+
+      let activePage = "block-schedule";
+      let queuedPhotos = [];
+      let submitting = false;
+      let sendingNote = false;
+
+      const $ = (id) => document.getElementById(id);
+
+      function esc(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function fmtBytes(n) {
+        if (!n) return "0 KB";
+        if (n >= 1024 * 1024) return (n / (1024 * 1024)).toFixed(1) + " MB";
+        return Math.max(1, Math.round(n / 1024)) + " KB";
+      }
+
+      function fmtDateTime(iso) {
+        if (!iso) return "";
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return iso;
+        const dd = String(d.getDate()).padStart(2, "0");
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mi = String(d.getMinutes()).padStart(2, "0");
+        return `${dd}/${mm} · ${hh}:${mi}`;
+      }
+
+      function dueBadge(dueAt, hasSubmitted) {
+        if (hasSubmitted) return { cls: "ok", text: "Đã nộp" };
+        if (!dueAt) return { cls: "neutral", text: "Cần nộp" };
+        const dueMs = new Date(dueAt).getTime();
+        if (Number.isNaN(dueMs)) return { cls: "warn", text: dueAt };
+        const diffHours = (dueMs - Date.now()) / (3600 * 1000);
+        if (diffHours < 0) return { cls: "danger", text: "Quá hạn" };
+        if (diffHours <= 24) return { cls: "warn", text: "Hôm nay" };
+        return { cls: "warn", text: `Còn ${Math.ceil(diffHours / 24)} ngày` };
+      }
+
+      function levelPillClass(level) {
+        if (level === "Tốt") return "ok";
+        if (level === "Đạt") return "warn";
+        if (level === "Cần cố gắng") return "danger";
+        return "neutral";
+      }
+
+      function switchPage(pageId) {
+        activePage = PAGES.includes(pageId) ? pageId : "block-schedule";
+        for (const id of PAGES) {
+          const sec = $(id);
+          if (sec) sec.classList.toggle("hidden", id !== activePage);
+        }
+        document.querySelectorAll(".nav-btn").forEach((b) => {
+          const on = b.dataset.page === activePage;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        window.scrollTo(0, 0);
+      }
+
+      function setNavBadge(id, count) {
+        const el = $(id);
+        if (!el) return;
+        el.textContent = String(count);
+        el.classList.toggle("zero", count <= 0);
+      }
+
+      // Client-side Canvas image compression
+      function compressImageFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error("Không đọc được ảnh"));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error("Ảnh không hợp lệ"));
+            img.onload = () => {
+              let w = img.naturalWidth || img.width;
+              let h = img.naturalHeight || img.height;
+              if (w > MAX_LONG_EDGE || h > MAX_LONG_EDGE) {
+                if (w >= h) { h = Math.round((h * MAX_LONG_EDGE) / w); w = MAX_LONG_EDGE; }
+                else { w = Math.round((w * MAX_LONG_EDGE) / h); h = MAX_LONG_EDGE; }
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = Math.max(1, w);
+              canvas.height = Math.max(1, h);
+              const ctx = canvas.getContext("2d");
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+              let quality = 0.8;
+              let dataUrl = canvas.toDataURL("image/jpeg", quality);
+              let estBytes = Math.round(((dataUrl.length - 23) * 3) / 4);
+              if (estBytes > TARGET_MAX_BYTES) {
+                quality = 0.66;
+                dataUrl = canvas.toDataURL("image/jpeg", quality);
+                estBytes = Math.round(((dataUrl.length - 23) * 3) / 4);
+              }
+              if (estBytes > 900 * 1024) {
+                quality = 0.54;
+                dataUrl = canvas.toDataURL("image/jpeg", quality);
+                estBytes = Math.round(((dataUrl.length - 23) * 3) / 4);
+              }
+              resolve({
+                id: "ph_" + Math.random().toString(36).slice(2, 9),
+                name: (file.name || "vo.jpg").replace(/\.[^.]+$/, "") + ".jpg",
+                dataUrl,
+                origBytes: file.size || estBytes,
+                compBytes: estBytes,
+              });
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function updateSubmitState() {
+        const hasAsn = Boolean($("submit-asn-select").value);
+        $("btn-submit").disabled = submitting || !hasAsn || queuedPhotos.length === 0;
+      }
+
+      function renderPreviews() {
+        const grid = $("preview-grid");
+        const info = $("compress-info");
+        if (!queuedPhotos.length) {
+          grid.classList.add("hidden");
+          grid.innerHTML = "";
+          info.classList.remove("show");
+          updateSubmitState();
+          return;
+        }
+        const totalOrig = queuedPhotos.reduce((s, p) => s + p.origBytes, 0);
+        const totalComp = queuedPhotos.reduce((s, p) => s + p.compBytes, 0);
+        info.textContent = `${queuedPhotos.length} ảnh · ${fmtBytes(totalOrig)} → ${fmtBytes(totalComp)}`;
+        info.classList.add("show");
+
+        grid.classList.remove("hidden");
+        grid.innerHTML = queuedPhotos
+          .map(
+            (p) => `
+            <div class="preview-item">
+              <img src="${p.dataUrl}" alt="${esc(p.name)}" />
+              <span class="preview-size">${fmtBytes(p.compBytes)}</span>
+              <button class="preview-del" type="button" data-del="${p.id}" aria-label="Xóa ảnh">×</button>
+            </div>`
+          )
+          .join("");
+        grid.querySelectorAll("[data-del]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            queuedPhotos = queuedPhotos.filter((p) => p.id !== btn.dataset.del);
+            renderPreviews();
+          });
+        });
+        updateSubmitState();
+      }
+
+      async function handleFilesSelected(fileList) {
+        const files = Array.from(fileList || []).filter((f) => f && f.type.startsWith("image/"));
+        if (!files.length) return;
+        const remain = MAX_PHOTOS - queuedPhotos.length;
+        if (remain <= 0) return showBanner("submit-status", "err", `Tối đa ${MAX_PHOTOS} ảnh.`);
+        $("compress-info").textContent = "Đang nén ảnh...";
+        $("compress-info").classList.add("show");
+        for (const f of files.slice(0, remain)) {
+          try { queuedPhotos.push(await compressImageFile(f)); }
+          catch (err) { showBanner("submit-status", "err", err.message); }
+        }
+        renderPreviews();
+      }
+
+      function showBanner(id, kind, text) {
+        const box = $(id);
+        box.className = "status-banner " + kind;
+        box.textContent = text;
+      }
+
+      function renderPortal(data) {
+        $("student-name").textContent = data.student.display_name;
+        const cls = data.classroom;
+        $("class-meta").textContent = [cls.name, cls.teacher_name].filter(Boolean).join(" · ");
+
+        if (cls.schedule_text) {
+          $("schedule-text").textContent = cls.schedule_text;
+          $("schedule-pill").classList.remove("hidden");
+        } else {
+          $("schedule-pill").classList.add("hidden");
+        }
+
+        // Page 1: Assignments + PDF/Image Materials
+        const assignments = data.assignments || [];
+        const pendingCount = assignments.filter((a) => a.status === "open" && !a.latest_submission).length;
+        setNavBadge("badge-pending", pendingCount);
+
+        const asnList = $("asn-list");
+        if (!assignments.length) {
+          asnList.innerHTML = `<div class="empty-box">Chưa có bài tập nào.</div>`;
+        } else {
+          asnList.innerHTML = assignments
+            .map((a) => {
+              const hasSub = Boolean(a.latest_submission);
+              const badge = dueBadge(a.due_at, hasSub);
+              const footTxt = hasSub
+                ? `Đã nộp ${a.latest_submission.photo_count} ảnh`
+                : (a.due_at ? `Hạn ${fmtDateTime(a.due_at)}` : "");
+              const actionBtn =
+                a.status === "open"
+                  ? `<button class="btn-go-submit" type="button" data-pick-asn="${esc(a.id)}">${hasSub ? "Nộp thêm" : "Nộp bài"}</button>`
+                  : `<span class="pill neutral">Đã đóng</span>`;
+
+              const mats = Array.isArray(a.materials) ? a.materials : [];
+              const pdfs = mats.filter((m) => m.kind === "pdf");
+              const imgs = mats.filter((m) => m.kind !== "pdf");
+              let matHtml = "";
+              if (mats.length) {
+                const pdfHtml = pdfs
+                  .map(
+                    (m) => `
+                    <div class="mat-pdf-row">
+                      <div class="mat-pdf-left">
+                        <span class="mat-badge">PDF</span>
+                        <span class="mat-name" title="${esc(m.filename)}">${esc(m.filename)}</span>
+                      </div>
+                      <div class="mat-actions">
+                        <a class="mat-btn" href="${esc(m.url)}" target="_blank" rel="noopener">Xem đề</a>
+                        <a class="mat-btn ghost" href="${esc(m.url)}?dl=1" download="${esc(m.filename)}">Tải</a>
+                      </div>
+                    </div>`
+                  )
+                  .join("");
+                const imgHtml = imgs.length
+                  ? `<div class="mat-img-grid">${imgs
+                      .map(
+                        (m) => `
+                        <button class="mat-img-thumb" type="button" data-lb-src="${esc(m.url)}" data-lb-name="${esc(m.filename)}" aria-label="Xem đề ${esc(m.filename)}">
+                          <img src="${esc(m.url)}" alt="${esc(m.filename)}" loading="lazy" />
+                        </button>`
+                      )
+                      .join("")}</div>`
+                  : "";
+                matHtml = `<div class="mat-wrap">${pdfHtml}${imgHtml}</div>`;
+              }
+
+              return `
+                <article class="asn-card">
+                  <div class="asn-top">
+                    <div class="asn-title">${esc(a.title)}</div>
+                    <span class="pill ${badge.cls}">${esc(badge.text)}</span>
+                  </div>
+                  ${a.description ? `<div class="asn-desc">${esc(a.description)}</div>` : ""}
+                  ${matHtml}
+                  <div class="asn-foot">
+                    <span>${esc(footTxt)}</span>
+                    ${actionBtn}
+                  </div>
+                </article>`;
+            })
+            .join("");
+
+          asnList.querySelectorAll("[data-pick-asn]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              $("submit-asn-select").value = btn.dataset.pickAsn;
+              updateSubmitState();
+              switchPage("block-submit");
+            });
+          });
+
+          asnList.querySelectorAll("[data-lb-src]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              $("lb-img").src = btn.dataset.lbSrc;
+              $("lb-title").textContent = btn.dataset.lbName || "Đề bài";
+              $("lb-dl").href = btn.dataset.lbSrc + "?dl=1";
+              $("lb-dl").download = btn.dataset.lbName || "de_bai.png";
+              $("mat-lightbox").classList.remove("hidden");
+            });
+          });
+        }
+
+        // Page 2: Assignment Dropdown
+        const openAsns = assignments.filter((a) => a.status === "open");
+        const select = $("submit-asn-select");
+        const prevVal = select.value;
+        if (!openAsns.length) {
+          select.innerHTML = `<option value="">Chưa có bài đang mở</option>`;
+        } else {
+          select.innerHTML = openAsns.map((a) => `<option value="${esc(a.id)}">${esc(a.title)}</option>`).join("");
+          if (prevVal && openAsns.some((a) => a.id === prevVal)) select.value = prevVal;
+          else {
+            const firstUn = openAsns.find((a) => !a.latest_submission);
+            if (firstUn) select.value = firstUn.id;
+          }
+        }
+        updateSubmitState();
+
+        // Page 3: Approved Teacher Feedbacks + Student Feedback Notes
+        const feedbacks = data.feedbacks || [];
+        setNavBadge("badge-feedback", feedbacks.length);
+        const fbList = $("fb-list");
+        if (!feedbacks.length) {
+          fbList.innerHTML = `<div class="empty-box">Chưa có nhận xét mới từ thầy/cô.</div>`;
+        } else {
+          fbList.innerHTML = feedbacks
+            .map((f) => {
+              const lvl = f.feedback_level ? `<span class="pill ${levelPillClass(f.feedback_level)}">${esc(f.feedback_level)}</span>` : "";
+              return `
+                <article class="fb-card">
+                  <div class="fb-head">
+                    <div class="fb-asn">${esc(f.assignment_title)}</div>
+                    ${lvl}
+                  </div>
+                  <div class="fb-body">${esc(f.feedback_text)}</div>
+                  <div class="fb-time">${esc(fmtDateTime(f.feedback_published_at))}</div>
+                </article>`;
+            })
+            .join("");
+        }
+
+        const notes = data.student_notes || [];
+        const notesList = $("student-notes-list");
+        if (!notes.length) {
+          notesList.innerHTML = "";
+        } else {
+          notesList.innerHTML = notes
+            .slice(0, 8)
+            .map(
+              (n) => `
+              <div class="note-sent-item">
+                <div>${esc(n.content)}</div>
+                <div class="note-sent-time">Đã gửi · ${esc(fmtDateTime(n.created_at))}</div>
+              </div>`
+            )
+            .join("");
+        }
+      }
+
+      async function loadPortal() {
+        if (!token) {
+          $("loading-screen").classList.add("hidden");
+          $("error-screen").classList.remove("hidden");
+          return;
+        }
+        try {
+          const resp = await fetch(`/v1/s/${encodeURIComponent(token)}/portal`, {
+            headers: { Accept: "application/json", "ngrok-skip-browser-warning": "1" },
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok || !data.ok) throw new Error(data.detail || "Không tải được dữ liệu");
+          $("loading-screen").classList.add("hidden");
+          $("error-screen").classList.add("hidden");
+          $("app").classList.remove("hidden");
+          $("bottom-nav").classList.remove("hidden");
+          renderPortal(data);
+        } catch (err) {
+          $("loading-screen").classList.add("hidden");
+          $("app").classList.add("hidden");
+          $("bottom-nav").classList.add("hidden");
+          $("error-msg").textContent = err.message || "Lỗi kết nối máy chủ.";
+          $("error-screen").classList.remove("hidden");
+        }
+      }
+
+      async function submitHomework() {
+        const assignmentId = $("submit-asn-select").value;
+        if (!assignmentId || !queuedPhotos.length || submitting) return;
+        submitting = true;
+        updateSubmitState();
+        $("btn-submit-lbl").textContent = "Đang gửi...";
+        $("submit-status").className = "status-banner";
+
+        try {
+          const resp = await fetch(`/v1/s/${encodeURIComponent(token)}/submissions`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json", "ngrok-skip-browser-warning": "1" },
+            body: JSON.stringify({
+              assignment_id: assignmentId,
+              note: $("submit-note").value.trim(),
+              images: queuedPhotos.map((p) => ({ name: p.name, data_url: p.dataUrl })),
+            }),
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok || !data.ok) throw new Error(data.detail || "Gửi bài chưa thành công.");
+          queuedPhotos = [];
+          $("submit-note").value = "";
+          renderPreviews();
+          showBanner("submit-status", "ok", `Đã gửi ${data.photo_count} ảnh bài làm.`);
+          await loadPortal();
+        } catch (err) {
+          showBanner("submit-status", "err", err.message || "Lỗi mạng.");
+        } finally {
+          submitting = false;
+          $("btn-submit-lbl").textContent = "Gửi bài";
+          updateSubmitState();
+        }
+      }
+
+      async function sendStudentFeedback() {
+        if (sendingNote) return;
+        const inp = $("student-fb-input");
+        const content = inp.value.trim();
+        if (!content) return showBanner("student-fb-status", "err", "Nhập góp ý trước khi gửi.");
+        sendingNote = true;
+        $("btn-send-student-fb").disabled = true;
+        $("btn-send-student-fb-lbl").textContent = "Đang gửi...";
+        $("student-fb-status").className = "status-banner";
+
+        try {
+          const resp = await fetch(`/v1/s/${encodeURIComponent(token)}/notes`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json", "ngrok-skip-browser-warning": "1" },
+            body: JSON.stringify({ content }),
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok || !data.ok) throw new Error(data.detail || "Không gửi được góp ý.");
+          inp.value = "";
+          showBanner("student-fb-status", "ok", "Đã gửi góp ý tới thầy/cô.");
+          await loadPortal();
+        } catch (err) {
+          showBanner("student-fb-status", "err", err.message || "Lỗi mạng.");
+        } finally {
+          sendingNote = false;
+          $("btn-send-student-fb").disabled = false;
+          $("btn-send-student-fb-lbl").textContent = "Gửi góp ý";
+        }
+      }
+
+      $("btn-refresh").addEventListener("click", loadPortal);
+      $("btn-camera").addEventListener("click", () => $("input-camera").click());
+      $("btn-gallery").addEventListener("click", () => $("input-gallery").click());
+      $("input-camera").addEventListener("change", (e) => { handleFilesSelected(e.target.files); e.target.value = ""; });
+      $("input-gallery").addEventListener("change", (e) => { handleFilesSelected(e.target.files); e.target.value = ""; });
+      $("submit-asn-select").addEventListener("change", updateSubmitState);
+      $("btn-submit").addEventListener("click", submitHomework);
+      $("btn-send-student-fb").addEventListener("click", sendStudentFeedback);
+
+      $("lb-close").addEventListener("click", () => $("mat-lightbox").classList.add("hidden"));
+      $("mat-lightbox").addEventListener("click", (e) => { if (e.target.id === "mat-lightbox") $("mat-lightbox").classList.add("hidden"); });
+
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchPage(btn.dataset.page));
+      });
+
+      loadPortal();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+# Dependencies & Build Output
+node_modules/
+dist/
+control-plane/data/
+
+# Local embedded Python & OS-specific bundled CLI binaries (keep version/profile metadata)
+.models/**/test_wavs/
+.opencode-bundle/*
+!.opencode-bundle/opencode-cli.version
+!.opencode-bundle/provider-profile.json
+.python-embed/
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Assistant temp screenshots, runtime gateway token & Word lock files
+workspace/.assistant/tmp/
+workspace/.assistant/backups/
+workspace/.assistant/auth.dat
+workspace/.assistant/fpt_screen_config.json
+workspace/.assistant/session_state.json
+workspace/opencode.json
+~$*
+*.tmp
+
+# OS & logs
+.DS_Store
+Thumbs.db
+*.log
