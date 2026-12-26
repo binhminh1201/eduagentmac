@@ -10,7 +10,7 @@ set -euo pipefail
 
 APP_NAME="EduAgent"
 APP_BUNDLE="${APP_NAME}.app"
-RELEASE_BASE="${EDUAGENT_RELEASE_BASE:-https://daily-campfire-relatable.ngrok-free.dev/v1/mac/download}"
+RELEASE_BASE="${EDUAGENT_RELEASE_BASE:-https://github.com/binhminh1201/eduagentmac/releases/download/mac-latest}"
 
 if [ "$(uname -s)" != "Darwin" ]; then
   echo "[EduAgent] Script này chỉ dành cho macOS." >&2
