@@ -361,6 +361,54 @@ function repositionDockedWindows() {
   }
 }
 
+function hardenWindowNavigation(win) {
+  if (!win || win.isDestroyed()) return;
+  win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  win.webContents.on("will-navigate", (ev, url) => {
+    if (!String(url || "").startsWith("file://")) {
+      ev.preventDefault();
+    }
+  });
+}
+
+const BLOCKED_OPEN_EXTS = new Set([
+  ".exe", ".bat", ".cmd", ".ps1", ".vbs", ".vbe", ".js", ".jse", ".wsf", ".wsh",
+  ".scr", ".msi", ".msp", ".com", ".hta", ".cpl", ".reg", ".jar", ".app", ".command", ".sh",
+]);
+
+function isSafeUserOpenPath(targetPath, { allowDirectory = true, checkBlockedExt = true } = {}) {
+  if (!targetPath || typeof targetPath !== "string") return false;
+  let resolved;
+  try {
+    resolved = path.resolve(targetPath);
+    if (!fs.existsSync(resolved)) return false;
+    const st = fs.statSync(resolved);
+    if (st.isDirectory()) {
+      if (!allowDirectory) return false;
+    } else if (checkBlockedExt) {
+      const ext = path.extname(resolved).toLowerCase();
+      if (BLOCKED_OPEN_EXTS.has(ext)) return false;
+    }
+  } catch {
+    return false;
+  }
+
+  const allowedRoots = [WORKSPACE_DIR, TMP_DIR];
+  for (const key of ["userData", "desktop", "downloads", "documents"]) {
+    try {
+      const p = app.getPath(key);
+      if (p) allowedRoots.push(p);
+    } catch {}
+  }
+
+  const normTarget = process.platform === "win32" ? resolved.toLowerCase() : resolved;
+  return allowedRoots.filter(Boolean).some((root) => {
+    const r = path.resolve(root);
+    const normRoot = process.platform === "win32" ? r.toLowerCase() : r;
+    return normTarget === normRoot || normTarget.startsWith(normRoot + path.sep);
+  });
+}
+
 function createFramelessOverlay(opts) {
   const win = new BrowserWindow({
     title: "",
@@ -378,11 +426,13 @@ function createFramelessOverlay(opts) {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
       nodeIntegration: false,
+      sandbox: false,
     },
     ...opts,
   });
   win.setMenu(null);
   win.setAlwaysOnTop(true, "pop-up-menu");
+  hardenWindowNavigation(win);
   return win;
 }
 
@@ -974,6 +1024,7 @@ function openWorkspaceWindow(initialView = "chat") {
     },
   });
   workspaceWin.loadFile(path.join(__dirname, "renderer", "workspace.html"));
+  hardenWindowNavigation(workspaceWin);
   workspaceWin.webContents.once("did-finish-load", () => {
     if (pendingWorkspaceView && workspaceWin && !workspaceWin.isDestroyed()) {
       workspaceWin.webContents.send("ws-switch-view", pendingWorkspaceView);
@@ -1256,7 +1307,7 @@ function setupBridge() {
   voiceBridge = new VoiceBridge();
   voiceBridge.start();
 
-  screenReader = new ScreenReaderEngine(ASSISTANT_DIR, TMP_DIR);
+  screenReader = new ScreenReaderEngine(ASSISTANT_DIR, TMP_DIR, authManager);
   screenReader.on("hud-clear", () => clearHudAnnotations());
   screenReader.start();
 
@@ -1461,7 +1512,7 @@ function setupIpc() {
   ipcMain.handle("tutor-open-folder", (_e, targetPath) => {
     if (!tutorManager) return;
     tutorManager.ensureDirs();
-    const dst = targetPath && fs.existsSync(targetPath) ? targetPath : tutorManager.studentsDir;
+    const dst = targetPath && isSafeUserOpenPath(targetPath) ? targetPath : tutorManager.studentsDir;
     shell.openPath(dst);
   });
 
@@ -1738,10 +1789,20 @@ function setupIpc() {
 
   ipcMain.on("abort-prompt", () => { if (bridge) bridge.abortActive(); });
   ipcMain.on("reset-session", () => { if (bridge) bridge.resetSession(); });
-  ipcMain.on("open-path", (_e, p) => { if (p && fs.existsSync(p)) shell.openPath(p); });
-  ipcMain.on("show-in-folder", (_e, p) => { if (p && fs.existsSync(p)) shell.showItemInFolder(p); });
+  ipcMain.on("open-path", (_e, p) => {
+    if (isSafeUserOpenPath(p, { allowDirectory: true, checkBlockedExt: true })) {
+      shell.openPath(p);
+    }
+  });
+  ipcMain.on("show-in-folder", (_e, p) => {
+    if (isSafeUserOpenPath(p, { allowDirectory: true, checkBlockedExt: false })) {
+      shell.showItemInFolder(p);
+    }
+  });
   ipcMain.on("start-file-drag", (ev, p) => {
-    if (p && fs.existsSync(p)) ev.sender.startDrag({ file: p, icon: nativeImage.createEmpty() });
+    if (isSafeUserOpenPath(p, { allowDirectory: false, checkBlockedExt: true })) {
+      ev.sender.startDrag({ file: p, icon: nativeImage.createEmpty() });
+    }
   });
 
   ipcMain.handle("transcribe-voice", async (_e, wavBytes, opts = {}) => {

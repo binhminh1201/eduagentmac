@@ -9,9 +9,9 @@ const { resolveBundledPython } = require("./platform-paths");
 const DEFAULT_FPT_CONFIG = {
   baseUrl: "https://token-api.fpt.ai/v1",
   visionModel: "Qwen4-35B-A3B",
-  visionApiKey: "sk-1FqnPQgoCRhYjqgObK4m9uYmskA2UCGY9nK6OoSafWI=",
+  visionApiKey: "",
   textModel: "GLM-5.4",
-  textApiKey: "sk-CxxWQ2Xct73ss0Nh-aSIsheXkNYLdYq2TkbUZWA4Zyw=",
+  textApiKey: "",
   disableThinking: true,
   maxTokens: 520,
   temperature: 0.2,
@@ -64,10 +64,11 @@ function sanitizeBoxes(rawList) {
 }
 
 class ScreenReaderEngine extends EventEmitter {
-  constructor(assistantDir, tmpDir) {
+  constructor(assistantDir, tmpDir, authManager = null) {
     super();
     this.assistantDir = assistantDir;
     this.tmpDir = tmpDir;
+    this.authManager = authManager;
     this.configPath = path.join(assistantDir, "fpt_screen_config.json");
     const resolved = resolveScreenWorkerPaths();
     this.workerScript = resolved.workerScript;
@@ -95,9 +96,6 @@ class ScreenReaderEngine extends EventEmitter {
     try {
       if (fs.existsSync(this.configPath)) {
         saved = JSON.parse(fs.readFileSync(this.configPath, "utf-8"));
-      } else {
-        fs.mkdirSync(this.assistantDir, { recursive: true });
-        fs.writeFileSync(this.configPath, JSON.stringify(DEFAULT_FPT_CONFIG, null, 2), "utf-8");
       }
     } catch {}
 
@@ -353,7 +351,7 @@ class ScreenReaderEngine extends EventEmitter {
           temperature,
           stream: true,
         };
-        if (disableThinking) {
+        if (disableThinking && /fpt\.ai/i.test(baseUrl)) {
           bodyObj.enable_thinking = false;
           bodyObj.chat_template_kwargs = { enable_thinking: false };
         }
@@ -370,6 +368,7 @@ class ScreenReaderEngine extends EventEmitter {
               "Content-Type": "application/json",
               Accept: "text/event-stream",
               "User-Agent": "EduAgent-Skydive/1.0",
+              "ngrok-skip-browser-warning": "1",
               "Content-Length": Buffer.byteLength(payload),
             },
             timeout: 25000,
@@ -565,16 +564,54 @@ class ScreenReaderEngine extends EventEmitter {
         }
       };
 
-      const res = await this.streamChatCompletion({
-        baseUrl: cfg.baseUrl,
-        apiKey: cfg.visionApiKey,
-        model: cfg.visionModel,
-        messages,
-        maxTokens: cfg.maxTokens,
-        temperature: cfg.temperature,
-        disableThinking: cfg.disableThinking,
-        onToken: (_tok, full, ttftMs) => processStreamText(full, ttftMs),
-      });
+      let res = null;
+      let activeModelLabel = cfg.visionModel;
+
+      // 1) Optional local override (only if user/dev explicitly configured a custom visionApiKey)
+      if (cfg.visionApiKey) {
+        res = await this.streamChatCompletion({
+          baseUrl: cfg.baseUrl,
+          apiKey: cfg.visionApiKey,
+          model: cfg.visionModel,
+          messages,
+          maxTokens: cfg.maxTokens,
+          temperature: cfg.temperature,
+          disableThinking: cfg.disableThinking,
+          onToken: (_tok, full, ttftMs) => processStreamText(full, ttftMs),
+        });
+      }
+
+      // 2) Primary secure route (Control Plane AI Gateway via user's JWT, zero exposed client API keys)
+      if ((!res || (!res.ok && !res.aborted)) && this.authManager && typeof this.authManager.getGatewayCredentials === "function") {
+        const creds = await this.authManager.getGatewayCredentials();
+        if (creds && creds.serverUrl && creds.accessToken) {
+          headerDone = false;
+          rawAccum = "";
+          parsedBoxes = [];
+          lastEmittedText = "";
+          activeModelLabel = "tp-vision";
+          res = await this.streamChatCompletion({
+            baseUrl: `${creds.serverUrl.replace(/\/+$/, "")}/v1`,
+            apiKey: creds.accessToken,
+            model: "tp-vision",
+            messages,
+            maxTokens: cfg.maxTokens,
+            temperature: cfg.temperature,
+            disableThinking: false,
+            onToken: (_tok, full, ttftMs) => processStreamText(full, ttftMs),
+          });
+        }
+      }
+
+      if (!res) {
+        res = {
+          ok: false,
+          aborted: false,
+          error: "Chưa đăng nhập Control Plane hoặc chưa cấu hình khóa đọc màn hình.",
+          text: "",
+          ttftMs: null,
+        };
+      }
 
       // Final flush in case response was short (<5 chars) or ended right after @@BOX
       if (res.text) {
@@ -596,7 +633,7 @@ class ScreenReaderEngine extends EventEmitter {
         error: res.error || "",
         text: finalText,
         annotations: parsedBoxes,
-        model: cfg.visionModel,
+        model: activeModelLabel,
         captureMs: snap.capture_ms,
         ttftMs: res.ttftMs,
         totalMs: Date.now() - tStart,

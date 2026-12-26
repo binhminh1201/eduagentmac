@@ -1,9 +1,16 @@
 const crypto = require("crypto");
 const fs = require("fs");
+// Electron patches `fs` so any `*.asar` path behaves like a virtual directory with size === 0.
+// Always use `original-fs` when inspecting, staging, or removing `app.asar` files on disk.
+let rawFs = fs;
+try {
+  rawFs = require("original-fs");
+} catch {}
 const http = require("http");
 const https = require("https");
 const os = require("os");
 const path = require("path");
+const zlib = require("zlib");
 const { spawn } = require("child_process");
 const { EventEmitter } = require("events");
 const { app } = require("electron");
@@ -142,36 +149,77 @@ function downloadFileWithSha256(urlStr, destPath, timeoutMs = 35000, redirectsLe
 function expandZipArchive(zipPath, destDir) {
   return new Promise((resolve) => {
     try {
-      if (fs.existsSync(destDir)) fs.rmSync(destDir, { recursive: true, force: true });
-      fs.mkdirSync(destDir, { recursive: true });
+      if (rawFs.existsSync(destDir)) rawFs.rmSync(destDir, { recursive: true, force: true });
+      rawFs.mkdirSync(destDir, { recursive: true });
+
+      const buf = rawFs.readFileSync(zipPath);
+      const minEocd = Math.max(0, buf.length - 65557);
+      let eocd = -1;
+      for (let i = buf.length - 22; i >= minEocd; i--) {
+        if (buf.readUInt32LE(i) === 0x06054b50) {
+          eocd = i;
+          break;
+        }
+      }
+      if (eocd < 0) {
+        return resolve({ ok: false, error: "File ZIP không hợp lệ (thiếu EOCD)" });
+      }
+
+      const entryCount = buf.readUInt16LE(eocd + 10);
+      const cdOffset = buf.readUInt32LE(eocd + 16);
+      const destResolved = path.resolve(destDir);
+      let pos = cdOffset;
+
+      for (let idx = 0; idx < entryCount; idx++) {
+        if (pos + 46 > buf.length || buf.readUInt32LE(pos) !== 0x02014b50) {
+          return resolve({ ok: false, error: "Cấu trúc Central Directory của ZIP bị lỗi" });
+        }
+        const method = buf.readUInt16LE(pos + 10);
+        const compSize = buf.readUInt32LE(pos + 20);
+        const nameLen = buf.readUInt16LE(pos + 28);
+        const extraLen = buf.readUInt16LE(pos + 30);
+        const commentLen = buf.readUInt16LE(pos + 32);
+        const localOff = buf.readUInt32LE(pos + 42);
+        const rawName = buf.subarray(pos + 46, pos + 46 + nameLen).toString("utf8").replace(/\\/g, "/");
+        pos += 46 + nameLen + extraLen + commentLen;
+
+        const cleanRel = rawName.replace(/^\/+/, "");
+        if (!cleanRel || cleanRel.includes("..")) continue;
+        const outPath = path.resolve(destResolved, cleanRel);
+        if (!outPath.startsWith(destResolved + path.sep) && outPath !== destResolved) {
+          continue;
+        }
+
+        if (rawName.endsWith("/")) {
+          rawFs.mkdirSync(outPath, { recursive: true });
+          continue;
+        }
+
+        if (localOff + 30 > buf.length || buf.readUInt32LE(localOff) !== 0x04034b50) {
+          return resolve({ ok: false, error: `Header tệp nén bị lỗi (${cleanRel})` });
+        }
+        const lNameLen = buf.readUInt16LE(localOff + 26);
+        const lExtraLen = buf.readUInt16LE(localOff + 28);
+        const dataStart = localOff + 30 + lNameLen + lExtraLen;
+        const compSlice = buf.subarray(dataStart, dataStart + compSize);
+
+        let content;
+        if (method === 0) {
+          content = compSlice;
+        } else if (method === 8) {
+          content = zlib.inflateRawSync(compSlice);
+        } else {
+          return resolve({ ok: false, error: `Phương thức nén ZIP chưa hỗ trợ (${method})` });
+        }
+
+        rawFs.mkdirSync(path.dirname(outPath), { recursive: true });
+        rawFs.writeFileSync(outPath, content);
+      }
+
+      resolve({ ok: true });
     } catch (err) {
-      return resolve({ ok: false, error: err.message });
+      resolve({ ok: false, error: err && err.message ? err.message : String(err) });
     }
-    let child;
-    if (process.platform === "darwin") {
-      child = spawn("/usr/bin/ditto", ["-xk", zipPath, destDir], {
-        stdio: ["ignore", "pipe", "pipe"],
-      });
-    } else if (process.platform === "win32") {
-      const esc = (p) => String(p).replace(/'/g, "''");
-      const cmd = `Expand-Archive -LiteralPath '${esc(zipPath)}' -DestinationPath '${esc(destDir)}' -Force`;
-      child = spawn(
-        "powershell.exe",
-        ["-NoProfile", "-WindowStyle", "Hidden", "-ExecutionPolicy", "Bypass", "-Command", cmd],
-        { windowsHide: true, stdio: ["ignore", "pipe", "pipe"] }
-      );
-    } else {
-      child = spawn("unzip", ["-oq", zipPath, "-d", destDir], {
-        stdio: ["ignore", "pipe", "pipe"],
-      });
-    }
-    let stderr = "";
-    child.stderr.on("data", (d) => (stderr += d.toString()));
-    child.on("error", (err) => resolve({ ok: false, error: err.message }));
-    child.on("close", (code) => {
-      if (code === 0) resolve({ ok: true });
-      else resolve({ ok: false, error: stderr.trim() || `Archive extract exit ${code}` });
-    });
   });
 }
 
@@ -284,7 +332,7 @@ class UpdateManager extends EventEmitter {
       if (
         this.state.status === "ready" &&
         this.state.availableVersion === latestVer &&
-        fs.existsSync(path.join(stagedDir, "app.asar"))
+        rawFs.existsSync(path.join(stagedDir, "app.asar"))
       ) {
         this.setState({ checkedAt: Date.now() });
         return this.getState();
@@ -339,8 +387,14 @@ class UpdateManager extends EventEmitter {
 
       const ex = await expandZipArchive(zipPath, stagedDir);
       const stagedAsar = path.join(stagedDir, "app.asar");
-      if (!ex.ok || !fs.existsSync(stagedAsar) || fs.statSync(stagedAsar).size < 10240) {
-        try { fs.rmSync(stagedDir, { recursive: true, force: true }); } catch {}
+      let stagedSize = 0;
+      try {
+        if (rawFs.existsSync(stagedAsar)) {
+          stagedSize = rawFs.statSync(stagedAsar).size;
+        }
+      } catch {}
+      if (!ex.ok || stagedSize < 10240) {
+        try { rawFs.rmSync(stagedDir, { recursive: true, force: true }); } catch {}
         this.setState({
           status: silent ? "idle" : "error",
           error: silent ? "" : `Giải nén bản cập nhật thất bại (${ex.error || "thiếu app.asar"})`,
@@ -349,7 +403,7 @@ class UpdateManager extends EventEmitter {
       }
 
       // Clean up downloaded zip once verified & staged
-      try { fs.unlinkSync(zipPath); } catch {}
+      try { rawFs.unlinkSync(zipPath); } catch {}
 
       this.setState({
         status: "ready",
@@ -374,7 +428,7 @@ class UpdateManager extends EventEmitter {
       return { ok: false, error: "Chỉ áp dụng OTA trên bản đã đóng gói." };
     }
     const stagedAsar = path.join(this.state.stagedDir, "app.asar");
-    if (!fs.existsSync(stagedAsar)) {
+    if (!rawFs.existsSync(stagedAsar)) {
       this.setState({ status: "idle", stagedDir: "" });
       return { ok: false, error: "Không tìm thấy gói cập nhật đã tải." };
     }

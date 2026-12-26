@@ -14,12 +14,23 @@ control-plane/data/
 __pycache__/
 *.py[cod]
 
-# Assistant temp screenshots, runtime gateway token & Word lock files
+# Assistant temp screenshots, runtime gateway token, teacher deliverables & Word lock files
 workspace/.assistant/tmp/
 workspace/.assistant/backups/
 workspace/.assistant/auth.dat
 workspace/.assistant/fpt_screen_config.json
 workspace/.assistant/session_state.json
+workspace/.assistant/hidden_sessions.json
+workspace/.assistant/ui_config.json
+workspace/.assistant/user_state.yaml
+workspace/01_Tai_Lieu_Goc/
+workspace/02_Thanh_Pham/
+workspace/03_Lop_Day_Them/
+workspace/*.docx
+workspace/*.pptx
+workspace/*.xlsx
+workspace/*.pdf
+workspace/build_*.py
 workspace/opencode.json
 ~$*
 *.tmp

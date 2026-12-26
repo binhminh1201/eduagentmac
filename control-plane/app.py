@@ -44,6 +44,26 @@ _MAX_UPDATE_BYTES = 25 * 1024 * 1024  # 25 MB cap for OTA patch zips
 _rpm_buckets: Dict[str, Deque[float]] = collections.defaultdict(collections.deque)
 # Sub-step RPM tracker for preauthorized multi-tool agent loops
 _gateway_step_rpm_buckets: Dict[str, Deque[float]] = collections.defaultdict(collections.deque)
+# Failed auth / admin brute-force trackers: ip_hash -> deque[timestamp]
+_admin_fail_buckets: Dict[str, Deque[float]] = collections.defaultdict(collections.deque)
+_auth_fail_buckets: Dict[str, Deque[float]] = collections.defaultdict(collections.deque)
+
+
+def _prune_ip_bucket(bucket: Dict[str, Deque[float]], ip_key: str, window_sec: float) -> Deque[float]:
+    now = time.monotonic()
+    q = bucket[ip_key]
+    while q and (now - q[0]) > window_sec:
+        q.popleft()
+    return q
+
+
+def _is_ip_blocked(bucket: Dict[str, Deque[float]], ip_key: str, max_fails: int, window_sec: float = 300.0) -> bool:
+    return len(_prune_ip_bucket(bucket, ip_key, window_sec)) >= max_fails
+
+
+def _record_ip_fail(bucket: Dict[str, Deque[float]], ip_key: str, window_sec: float = 300.0) -> None:
+    q = _prune_ip_bucket(bucket, ip_key, window_sec)
+    q.append(time.monotonic())
 
 # Shared HTTPX client + Multi-key upstream rotation & cooldown state
 _http_client: Optional[httpx.AsyncClient] = None
@@ -140,8 +160,12 @@ def decode_token(token: str, expected_type: str) -> Dict[str, Any]:
 
 
 def require_admin(req: Request) -> bool:
+    ip_key = _client_ip_hash(req)
+    if _is_ip_blocked(_admin_fail_buckets, ip_key, max_fails=10, window_sec=300.0):
+        raise HTTPException(status_code=429, detail="Thử sai X-Admin-Key quá nhiều lần. Vui lòng chờ 5 phút.")
     x_admin_key = req.headers.get("x-admin-key")
     if not x_admin_key or not hmac.compare_digest(x_admin_key.strip(), config.ADMIN_KEY):
+        _record_ip_fail(_admin_fail_buckets, ip_key, window_sec=300.0)
         raise HTTPException(status_code=401, detail="Sai X-Admin-Key")
     return True
 
@@ -211,6 +235,9 @@ async def admin_ui(_req: Request):
 # ===================== Client Auth & Control Endpoints =====================
 
 async def activate(req: Request):
+    ip_key = _client_ip_hash(req)
+    if _is_ip_blocked(_auth_fail_buckets, ip_key, max_fails=12, window_sec=300.0):
+        raise HTTPException(status_code=429, detail="Thử đăng nhập/kích hoạt sai quá nhiều lần. Vui lòng chờ 5 phút.")
     body = await _read_json(req)
     license_key = _opt_str(body, "license_key")
     login_id_in = _opt_str(body, "login_id")
@@ -227,6 +254,7 @@ async def activate(req: Request):
             kh = db.sha256_hex(raw_key)
             krow = conn.execute("SELECT * FROM license_keys WHERE key_hash = ?", (kh,)).fetchone()
             if not krow or krow["disabled"]:
+                _record_ip_fail(_auth_fail_buckets, ip_key, window_sec=300.0)
                 raise HTTPException(status_code=403, detail="Mã kích hoạt không hợp lệ hoặc đã bị khóa")
             if krow["expires_at"]:
                 exp_dt = db.datetime.fromisoformat(krow["expires_at"].replace("Z", "+00:00"))
@@ -274,6 +302,7 @@ async def activate(req: Request):
         elif login_id_in and password_in:
             acc = conn.execute("SELECT * FROM accounts WHERE login_id = ?", (login_id_in.strip(),)).fetchone()
             if not acc or not db.verify_password(password_in, acc["password_hash"]):
+                _record_ip_fail(_auth_fail_buckets, ip_key, window_sec=300.0)
                 raise HTTPException(status_code=401, detail="Sai tài khoản hoặc mật khẩu")
         else:
             raise HTTPException(status_code=400, detail="Nhập mã kích hoạt hoặc tài khoản + mật khẩu")
@@ -417,6 +446,13 @@ def _prepare_upstream_payload(payload: Dict[str, Any], base_url: str, target_mod
     up_payload = dict(payload)
     if (requested_model in VIRTUAL_MODEL_NAMES or force_model) and target_model:
         up_payload["model"] = target_model
+
+    if "fpt.ai" in base_url:
+        up_payload.setdefault("enable_thinking", False)
+        up_payload.setdefault("chat_template_kwargs", {"enable_thinking": False})
+    elif "generativelanguage.googleapis.com" in base_url:
+        up_payload.pop("enable_thinking", None)
+        up_payload.pop("chat_template_kwargs", None)
 
     # Gemini 3+ OpenAI-compatible endpoint requires extra_content.google.thought_signature on historical tool_calls
     if "generativelanguage.googleapis.com" in base_url and isinstance(up_payload.get("messages"), list):
@@ -847,7 +883,7 @@ async def admin_create_account(req: Request):
     body = await _read_json(req)
     login_id = _req_str(body, "login_id", min_len=3, max_len=120)
     display_name = _req_str(body, "display_name", default="")
-    password = _req_str(body, "password", min_len=4, max_len=128)
+    password = _req_str(body, "password", min_len=8, max_len=128)
     tier = _req_str(body, "tier", default="pro")
     duration_days = _opt_int(body, "duration_days", ge=0, le=3650, default=30)
     org_id = _opt_str(body, "org_id")
@@ -1218,7 +1254,7 @@ app = Starlette(
         Middleware(
             CORSMiddleware,
             allow_origins=["*"],
-            allow_credentials=True,
+            allow_credentials=False,
             allow_methods=["*"],
             allow_headers=["*"],
         )

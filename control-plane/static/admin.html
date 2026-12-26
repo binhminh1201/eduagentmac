@@ -373,7 +373,7 @@
       const daysRaw = document.getElementById("new-days").value;
       const duration_days = daysRaw === "" ? 0 : Math.max(0, Number(daysRaw) || 0);
       if (login_id.length < 3) { toast("Tài khoản cần ít nhất 3 ký tự"); return; }
-      if (password.length < 4) { toast("Mật khẩu cần ít nhất 4 ký tự"); return; }
+      if (password.length < 8) { toast("Mật khẩu cần ít nhất 8 ký tự"); return; }
       try {
         await api("/admin/api/accounts", {
           method: "POST",

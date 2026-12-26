@@ -107,6 +107,37 @@ def load_upstream_pool() -> List[Dict[str, Any]]:
             }
         )
 
+    fpt_base = os.environ.get("TP_FPT_BASE_URL", "https://token-api.fpt.ai/v1").rstrip("/")
+    fpt_vision_keys = _split_keys(os.environ.get("TP_FPT_VISION_KEYS", "") or os.environ.get("TP_FPT_VISION_KEY", ""))
+    fpt_vision_model = os.environ.get("TP_FPT_VISION_MODEL", "Qwen4-35B-A3B").strip()
+    for idx, key in enumerate(fpt_vision_keys, start=1):
+        pool.append(
+            {
+                "slot_id": f"fpt-vision#{idx}",
+                "tier_group": "fpt-vision",
+                "base_url": fpt_base,
+                "api_key": key,
+                "model": fpt_vision_model,
+                "vision_model": fpt_vision_model,
+                "supports_vision": True,
+            }
+        )
+
+    fpt_text_keys = _split_keys(os.environ.get("TP_FPT_TEXT_KEYS", "") or os.environ.get("TP_FPT_TEXT_KEY", ""))
+    fpt_text_model = os.environ.get("TP_FPT_TEXT_MODEL", "GLM-5.4").strip()
+    for idx, key in enumerate(fpt_text_keys, start=1):
+        pool.append(
+            {
+                "slot_id": f"fpt-text#{idx}",
+                "tier_group": "fpt-text",
+                "base_url": fpt_base,
+                "api_key": key,
+                "model": fpt_text_model,
+                "vision_model": "",
+                "supports_vision": False,
+            }
+        )
+
     if UPSTREAM_BASE_URL:
         pool.append(
             {
